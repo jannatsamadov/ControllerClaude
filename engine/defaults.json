@@ -11,7 +11,7 @@
   },
   "profiles": [
     {
-      "name": "Claude Code",
+      "name": "Control Code",
       "match": "Visual Studio Code|Antigravity|Cursor|Windsurf",
       "sticks": {"left": "cursor", "right": "scroll"},
       "map": {
@@ -36,9 +36,10 @@
         "TOUCH": "mouse:left"
       },
       "layer": {
-        "UP": "text:/compact",
-        "DOWN": "text:/context",
-        "LEFT": "text:/model",
+        "BACK": "type:/compact",
+        "UP": "type:/compact",
+        "DOWN": "type:/context",
+        "LEFT": "type:/model",
         "RIGHT": "vscode:claude-vscode.newConversation",
         "A": "vscode:claude-vscode.focus",
         "B": "key:ctrl+z",
@@ -94,15 +95,15 @@
     }
   ],
   "templates": [
-    {"label": "/compact", "action": "text:/compact"},
-    {"label": "/model", "action": "text:/model"},
-    {"label": "/context", "action": "text:/context"},
-    {"label": "/usage", "action": "text:/usage"},
-    {"label": "/resume", "action": "text:/resume"},
-    {"label": "/rewind", "action": "text:/rewind"},
-    {"label": "/config", "action": "text:/config"},
-    {"label": "/memory", "action": "text:/memory"},
-    {"label": "/clear", "action": "text:/clear"},
+    {"label": "/compact", "action": "type:/compact"},
+    {"label": "/model", "action": "type:/model"},
+    {"label": "/context", "action": "type:/context"},
+    {"label": "/usage", "action": "type:/usage"},
+    {"label": "/resume", "action": "type:/resume"},
+    {"label": "/rewind", "action": "type:/rewind"},
+    {"label": "/config", "action": "type:/config"},
+    {"label": "/memory", "action": "type:/memory"},
+    {"label": "/clear", "action": "type:/clear"},
     {"label": "New session", "action": "vscode:claude-vscode.newConversation"},
     {"label": "Accept change", "action": "vscode:claude-vscode.acceptProposedDiff"},
     {"label": "Reject change", "action": "vscode:claude-vscode.rejectProposedDiff"},

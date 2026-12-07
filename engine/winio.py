@@ -98,6 +98,14 @@ for n in range(1, 13):
     VK[f"f{n}"] = 0x70 + n - 1
 for c in "abcdefghijklmnopqrstuvwxyz0123456789":
     VK[c] = ord(c.upper())
+# more keys the panel can take from the keyboard
+for n in range(13, 25):
+    VK[f"f{n}"] = 0x70 + n - 1
+for n in range(10):
+    VK[f"num{n}"] = 0x60 + n
+VK.update({"num*": 0x6A, "num+": 0x6B, "num-": 0x6D, "num.": 0x6E, "num/": 0x6F,
+           "capslock": 0x14, "printscreen": 0x2C, "scrolllock": 0x91, "pause": 0x13, "numlock": 0x90,
+           "next": 0xB0, "prev": 0xB1, "stop": 0xB2, "browserback": 0xA6, "browserforward": 0xA7})
 
 EXTENDED = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2E}
 

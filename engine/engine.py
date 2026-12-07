@@ -32,7 +32,8 @@ REPEAT_KEYS = {"up", "down", "left", "right", "pgup", "pgdn", "tab", "shift+tab"
                "ctrl+pgup", "ctrl+pgdn"}
 VOICE_HOLD = 0.45          # held longer = push-to-talk (stops on release); shorter = toggle (stays on)
 MENU_TIMEOUT = 600         # a Claude choice counts as open at most this long
-LATE_NOTICE = 30.0         # Notification(permission_prompt) repeats a PermissionRequest ~6 s later
+TAP_TIME = 0.45            # BACK let go within this, alone = BACK's own action (its cell in the BACK + column)
+LATE_NOTICE = 30.0        # Notification(permission_prompt) repeats a PermissionRequest ~6 s later
 TEST_TTL = 2.0             # the focused panel renews test mode every ~0.7 s; it ends by itself when the panel goes
 NOTIFY_GAP = 1.5           # at most one "Claude finished / asks" vibration per this many seconds
 MIC_PATTERN = re.compile(r"controller|dualsense|dualshock|8bitdo|gamepad|xbox|wireless controller", re.I)
@@ -84,6 +85,7 @@ class Engine:
         self.fs_allowed = ""        # a full-screen window un-paused by hand (BACK + START)
         self.profile = self.cfg["profiles"][-1]
         self.layer_on = False
+        self._tap = {}                 # layer button (BACK) -> when it went down, while no other button joined it
         self.roles = {"left": "cursor", "right": "scroll"}
         self.active = {}            # button -> {"spec", "t", "next", "voice"}
         self.prev = set()
@@ -294,6 +296,10 @@ class Engine:
             spec = "layer" if b in layer_btns else (layer if on_layer else base).get(b, "")
             if paused and spec != "pause":
                 continue                     # a game / another app has the controller
+            if b in layer_btns:
+                self._tap[b] = now           # maybe a short press of BACK alone
+            elif on_layer:
+                self._tap.clear()            # BACK + another button: not a tap
             self._seq += 1
             self.last = {"b": b, "spec": spec, "layer": on_layer, "test": test, "n": self._seq}
             self._log("press", b=b, spec=spec, layer=on_layer, test=test)
@@ -303,6 +309,9 @@ class Engine:
                 continue                     # the panel has focus: only the cursor and clicks work
             self._press(b, spec, now)
         for b in self.prev - pressed:
+            t0 = self._tap.pop(b, None)
+            if t0 is not None and now - t0 < TAP_TIME and not paused:
+                self._layer_tap(b, layer.get(b, ""), now, test)
             self._release(b, now)
         self.prev = set(pressed)
         if paused:
@@ -314,6 +323,14 @@ class Engine:
         self._touchpad(st, test)
 
     # ---------- buttons ----------
+    def _layer_tap(self, b, spec, now, test):
+        """BACK pressed and let go alone: the action in BACK's own cell of the BACK + column (default: type /compact)."""
+        self._seq += 1
+        self.last = {"b": b, "spec": spec, "layer": True, "test": test, "n": self._seq}
+        self._log("press", b=b, spec=spec, layer=True, test=test)
+        if spec and (not test or spec.startswith("mouse:")):
+            self._press(b, spec, now)        # the caller's _release lets it go
+
     def _press(self, b, spec, now):
         kind, _, arg = spec.partition(":")
         entry = {"spec": spec, "t": now, "next": None, "voice": ""}

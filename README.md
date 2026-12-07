@@ -9,10 +9,10 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 - **Voice first.** Hold Y and talk: Claude's own dictation in the editor, Windows voice typing everywhere else.
 - **Answer Claude from the couch.** When Claude asks for permission or asks a question, the controller buzzes and the keyboard focus jumps to Claude: D-pad to choose, A to confirm, B to cancel.
 - **Buzz when it's done.** The controller vibrates when Claude finishes, so you can look away.
-- **START menu.** /compact, /model, /context, new session, accept change … one press away.
+- **START menu.** /compact, /model, /context … are typed into Claude's box and you press Enter; new session, accept change … run at once.
 - **The whole desktop.** Outside the editor the same controller is a mouse and keyboard.
 - **Games stay yours.** A full-screen app (a game) pauses the controller by itself; BACK + START pauses and resumes it by hand. Editor commands only reach the editor window you are looking at.
-- **A panel** to test the controller live and remap any button: drag one action onto another to swap them, or press ⇄ and then a controller button. While the panel has focus, presses only show there and never reach Claude.
+- **A panel** to test the controller live and remap any button: drag one action onto another to swap them, or press ⇄ and then a controller button. Or press 🎮 above the table, then the controller button, then keys on the keyboard: they become that button's action. While the panel has focus, presses only show there and never reach Claude.
 
 ## Quick start
 
@@ -37,7 +37,7 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 
 No editor? `start.cmd` starts the engine and opens the panel in the browser.
 
-## Default buttons (Claude Code profile)
+## Default buttons (Control Code profile)
 
 | Button | Does |
 |---|---|
@@ -53,7 +53,8 @@ No editor? `start.cmd` starts the engine and opens the panel in the browser.
 | LT / RT | Copy / paste |
 | START | Claude menu |
 | ⌂ | Focus Claude's input |
-| BACK + ↑ ↓ ← → | /compact · /context · /model · new session |
+| BACK (short, alone) | Types /compact; Enter runs it |
+| BACK + ↑ ↓ ← → | Type /compact · /context · /model · new session |
 | BACK + A / X / Y / B | Focus Claude · Shift+Tab (mode) · accept change · undo |
 | BACK + LT / RT | Cut · select all |
 | BACK + START | Pause / resume the controller |

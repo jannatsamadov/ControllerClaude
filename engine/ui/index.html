@@ -27,6 +27,8 @@
   .ib { border:1px solid var(--line); background:var(--pad); color:var(--fg); width:32px; height:30px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
   .ib:hover, .seg button:hover, button.chip:hover { color:var(--acc); }
   .ib.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .ib.sm { width:26px; height:24px; vertical-align:middle; }
+  .ib.rec.on { animation:rec 1s infinite; } @keyframes rec { 50% { opacity:.55; } }
   .tip { color:var(--mute); cursor:help; display:inline-flex; align-items:center; vertical-align:middle; }
   nav { padding:10px 14px 0; }
   nav .seg { border-radius:8px 8px 0 0; border-bottom:0; }
@@ -139,7 +141,7 @@
     </div>
     <table class="map">
       <thead><tr>
-        <th data-t="thBtn" data-tip="tipThBtn"></th>
+        <th style="white-space:nowrap"><span data-t="thBtn" data-tip="tipThBtn"></span> <button class="ib sm" id="pickBtn" data-ic="gamepad" data-tip="tipPick"></button></th>
         <th><span data-t="thPress"></span> <span class="tip" data-ic="swap" data-tip="tipDrag"></span></th>
         <th data-t="thLayer" data-tip="tipThLayer"></th>
       </tr></thead>
@@ -158,7 +160,7 @@
 <!-- action editor -->
 <div id="pop">
   <div class="types" id="popTypes"></div>
-  <div class="bar" style="margin:0"><input id="popVal" autocomplete="off" style="flex:1"><button class="ib" id="popSwap" data-ic="swap" data-tip="tipSwap"></button></div>
+  <div class="bar" style="margin:0"><input id="popVal" autocomplete="off" style="flex:1"><button class="ib rec" id="popRec" data-ic="rec" data-tip="tipRec"></button><button class="ib" id="popSwap" data-ic="swap" data-tip="tipSwap"></button><button class="ib" id="popOk" data-ic="check" data-tip="tipOk"></button></div>
   <div class="hint" id="popHint" hidden></div>
 </div>
 <datalist id="dl-mouse"><option value="left"><option value="right"><option value="middle"></datalist>
@@ -198,6 +200,7 @@ const ICONS = {
   window: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  rec: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" style="fill:currentColor"/>',
   dot: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
   touch: '<rect width="20" height="12" x="2" y="6" rx="2"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
@@ -224,12 +227,15 @@ const L = {
     tipRumble: "Vibrate now", tipNotify: "Vibrate when Claude finishes or asks",
     tipFull: "Pause in full-screen apps (games)", tipArrows: "Scroll stick ↔ arrow keys (same as R3)",
     pressAny: "Press a button",
-    tipProfiles: "A profile is a set of button actions. The active window picks it: the first profile whose window words match the window title.\n• Claude Code: VS Code, Antigravity, Cursor, Windsurf\n• Desktop: every other window",
+    tipProfiles: "A profile is a set of button actions. The active window picks it: the first profile whose window words match the window title.\n• Control Code: VS Code, Antigravity, Cursor, Windsurf\n• Desktop: every other window",
     tipEdit: "Name and window words", tipCopy: "Duplicate profile", tipDel: "Delete profile",
     tipName: "Profile name", tipMatch: "Words in the window title (| = or, .* = every window)",
     tipStickL: "Left stick", tipStickR: "Right stick", tipCur: "Cursor speed (px/s)", tipScr: "Scroll speed",
     tipDz: "Stick dead zone (0–0.5)", tipTp: "Touchpad speed",
-    thBtn: "Button", thPress: "Press", thLayer: "BACK +", tipThBtn: "Press it on the controller: its row lights up", tipThLayer: "While BACK is held",
+    thBtn: "Button", thPress: "Press", thLayer: "BACK +", tipThBtn: "Press it on the controller: its row lights up", tipThLayer: "While BACK is held. BACK's own row: BACK pressed alone, short",
+    tipPick: "Press a button on the controller: its cell opens, ready for keyboard keys",
+    tipRec: "Take from the keyboard: press a key or a combo", recHint: "Press a key or a combo on the keyboard, then ✓",
+    tipOk: "Done", tipTap: "BACK alone, short press",
     tipDrag: "Drag a cell onto another one: they swap",
     tipSwap: "Swap: then press another button on the controller, or click another cell",
     pickSwap: "Press a button on the controller…",
@@ -267,12 +273,15 @@ const L = {
     tipRumble: "İndi titrət", tipNotify: "Claude işi bitirəndə və ya sual verəndə titrət",
     tipFull: "Tam ekran proqramlarda (oyunlarda) dayan", tipArrows: "Scroll stick-i ↔ ox düymələri (R3 ilə eyni)",
     pressAny: "Düyməyə bas",
-    tipProfiles: "Profil düymələrin iş dəstidir. Aktiv pəncərə onu seçir: pəncərə sözləri pəncərənin adına uyğun gələn ilk profil.\n• Claude Code: VS Code, Antigravity, Cursor, Windsurf\n• Desktop: qalan bütün pəncərələr",
+    tipProfiles: "Profil düymələrin iş dəstidir. Aktiv pəncərə onu seçir: pəncərə sözləri pəncərənin adına uyğun gələn ilk profil.\n• Control Code: VS Code, Antigravity, Cursor, Windsurf\n• Desktop: qalan bütün pəncərələr",
     tipEdit: "Ad və pəncərə sözləri", tipCopy: "Profilin surətini çıxar", tipDel: "Profili sil",
     tipName: "Profilin adı", tipMatch: "Pəncərə adındakı sözlər (| = və ya, .* = bütün pəncərələr)",
     tipStickL: "Sol stick", tipStickR: "Sağ stick", tipCur: "Kursorun sürəti (piksel/san)", tipScr: "Scroll sürəti",
     tipDz: "Stick-in ölü zonası (0–0.5)", tipTp: "Touchpad sürəti",
-    thBtn: "Düymə", thPress: "Bas", thLayer: "BACK +", tipThBtn: "Controller-də bas: sətri işıqlanır", tipThLayer: "BACK basılı olanda",
+    thBtn: "Düymə", thPress: "Bas", thLayer: "BACK +", tipThBtn: "Controller-də bas: sətri işıqlanır", tipThLayer: "BACK basılı olanda. BACK-ın öz sətri: BACK tək, qısa basılanda",
+    tipPick: "Controller-də düyməyə bas: onun xanası açılır, klaviaturadan düymə vermək olar",
+    tipRec: "Klaviaturadan götür: düyməyə və ya kombinasiyaya bas", recHint: "Klaviaturada düyməyə və ya kombinasiyaya bas, sonra ✓",
+    tipOk: "Hazır", tipTap: "BACK tək, qısa basılanda",
     tipDrag: "Xananı sürüşdürüb başqa xanaya at: yerlərini dəyişirlər",
     tipSwap: "Yerini dəyiş: sonra controller-də başqa düyməyə bas və ya başqa xanaya klik et",
     pickSwap: "Controller-də düyməyə bas…",
@@ -357,10 +366,19 @@ const prof = () => cfg.profiles[curProf];
 const activeProf = () => (state && cfg.profiles.find(p => p.name === state.profile)) || cfg.profiles[0];
 
 // ---------- saving (every change, no Save button) ----------
-let saveT = null;
-function queueSave() { titleKey = ""; clearTimeout(saveT); saveT = setTimeout(saveNow, 400); }
+let saveT = null, dirty = false;
+function queueSave() { titleKey = ""; dirty = true; clearTimeout(saveT); saveT = setTimeout(saveNow, 400); }
+// the config can change outside this page (another panel, a script): take the engine's copy when the page gets focus
+async function reloadCfg() {
+  if (dirty || ed || !cfg) return;
+  try {
+    const c = await (await fetch("/api/config")).json();
+    if (!dirty && !ed && JSON.stringify(c) !== JSON.stringify(cfg)) { cfg = c; if (curProf >= cfg.profiles.length) curProf = 0; applyLang(); }
+  } catch { /* engine off */ }
+}
+window.addEventListener("focus", reloadCfg);
 async function saveNow() {
-  clearTimeout(saveT); titleKey = "";
+  clearTimeout(saveT); titleKey = ""; dirty = false;
   const c = JSON.parse(JSON.stringify(cfg));
   c.templates = c.templates.filter(t => t.label && t.action);
   let ok = false;
@@ -431,7 +449,7 @@ function padTitles() {
   titleKey = key;
   $("padSvg").querySelectorAll("title").forEach(t => {
     const b = t.parentNode.id.slice(2), m = (p.map || {})[b], l = (p.layer || {})[b];
-    t.textContent = `${cap(b)} → ${specText(m)}` + (l ? `\nBACK + ${cap(b)} → ${specText(l)}` : "");
+    t.textContent = `${cap(b)} → ${specText(m)}` + (!l ? "" : m === "layer" ? `\n${T("tipTap")} → ${specText(l)}` : `\nBACK + ${cap(b)} → ${specText(l)}`);
   });
 }
 
@@ -458,6 +476,10 @@ function renderMap() {
     `<td><button class="chip" draggable="true" data-col="map" data-b="${b}"></button></td>` +
     `<td><button class="chip" draggable="true" data-col="layer" data-b="${b}"></button></td></tr>`).join("");
   $("mapBody").querySelectorAll(".chip").forEach(el => fillChip(el, p[el.dataset.col][el.dataset.b]));
+  // the layer button's own cell in the BACK + column = BACK pressed alone
+  $("mapBody").querySelectorAll('.chip[data-col="layer"]').forEach(el => {
+    if (p.map[el.dataset.b] === "layer") el.title = T("tipTap") + " · " + el.title;
+  });
 }
 function renderProfile() {
   if (curProf >= cfg.profiles.length) curProf = 0;
@@ -497,16 +519,36 @@ $("resetBtn").onclick = async () => {
   d.settings.lang = lang; cfg = d; curProf = 0; closePop(); applyLang(); saveNow();
 };
 // click a cell: edit it; in swap mode: swap with it
+function openCell(el, rec) {
+  const cell = {col: el.dataset.col, b: el.dataset.b}, p = prof();
+  openEditor(el, p[cell.col][cell.b], TYPES, s => { setSpec(p[cell.col], cell.b, s); fillChip(el, s); queueSave(); }, cell, rec);
+}
 $("mapBody").addEventListener("click", e => {
   const el = e.target.closest(".chip"); if (!el) return;
+  if (Date.now() < pickQuiet) return;     // the A click that just picked a cell with the controller
   const cell = {col: el.dataset.col, b: el.dataset.b};
   if (ed && ed.swap && ed.cell) {
     if (cell.col !== ed.cell.col || cell.b !== ed.cell.b) { const from = ed.cell; closePop(); swapCells(from, cell); }
     return;
   }
-  const p = prof();
-  openEditor(el, p[cell.col][cell.b], TYPES, s => { setSpec(p[cell.col], cell.b, s); fillChip(el, s); queueSave(); }, cell);
+  openCell(el);
 });
+// pick a cell by pressing its button on the controller (BACK + button = its BACK + cell)
+let pick = null, pickQuiet = 0;
+$("pickBtn").onclick = () => {
+  if (Date.now() < pickQuiet) return;
+  pick = pick ? null : {n: state && state.last ? state.last.n : 0};
+  $("pickBtn").classList.toggle("on", !!pick);
+  if (pick) closePop();
+};
+function pickFrom(l) {
+  if (!pick || !l || l.n === pick.n) return;
+  pick.n = l.n;
+  if (l.spec === "layer" && !l.layer) return;     // BACK went down: wait for its partner, or for BACK alone
+  pick = null; $("pickBtn").classList.remove("on"); pickQuiet = Date.now() + 1200;
+  const el = $("mapBody").querySelector(`.chip[data-col="${l.layer ? "layer" : "map"}"][data-b="${l.b}"]`);
+  if (el) { el.scrollIntoView({block: "center"}); openCell(el, true); }
+}
 // drag a cell onto another: swap
 let drag = null;
 $("mapBody").addEventListener("dragstart", e => {
@@ -530,15 +572,18 @@ $("mapBody").addEventListener("dragend", () => { drag = null; document.querySele
 // ---------- action editor (popover) ----------
 const pop = $("pop"), popTypes = $("popTypes"), popVal = $("popVal");
 let ed = null;
-function openEditor(anchor, spec, types, onSet, cell) {
+// rec: keyboard keys pressed now become the action (on by itself for empty and key cells)
+function openEditor(anchor, spec, types, onSet, cell, rec) {
   const [t, v] = specParts(spec);
-  ed = {anchor, types, onSet, cell, t, v, swap: false, swapN: 0};
+  if (rec === undefined) rec = types.includes("key") && (t === "" || t === "key" || t === "holdkey");
+  ed = {anchor, types, onSet, cell, t, v, swap: false, swapN: 0, rec};
   renderPop();
   pop.classList.add("open");
   const r = anchor.getBoundingClientRect();
   pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + scrollX + "px";
   pop.style.top = r.bottom + scrollY + 4 + "px";
-  if (!NOVAL.has(ed.t)) popVal.focus();
+  if (ed.rec) { if (document.activeElement) document.activeElement.blur(); }
+  else if (!NOVAL.has(ed.t)) popVal.focus();
 }
 function renderPop() {
   popTypes.innerHTML = ed.types.map(k => `<button class="ib${k === ed.t ? " on" : ""}" data-k="${k}" title="${esc(T("tt_" + (k || "none")))}">${ic(TYPE_IC[k])}</button>`).join("");
@@ -549,8 +594,10 @@ function renderPop() {
   popVal.title = T("tt_" + (ed.t || "none"));
   $("popSwap").hidden = !ed.cell;
   $("popSwap").classList.toggle("on", ed.swap);
-  $("popHint").hidden = !ed.swap;
-  $("popHint").textContent = T("pickSwap");
+  $("popRec").hidden = !ed.types.includes("key");
+  $("popRec").classList.toggle("on", !!ed.rec);
+  $("popHint").hidden = !(ed.swap || ed.rec);
+  $("popHint").textContent = T(ed.swap ? "pickSwap" : "recHint");
 }
 function commit() { const v = ed.v.trim(); ed.onSet(!ed.t ? "" : NOVAL.has(ed.t) ? ed.t : v ? `${ed.t}:${v}` : ""); }
 function closePop() { pop.classList.remove("open"); ed = null; }
@@ -558,12 +605,60 @@ popTypes.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || !ed) return;
   const k = b.dataset.k;
   if (GROUP[k] !== GROUP[ed.t]) ed.v = k === "mouse" ? "left" : "";
-  ed.t = k; ed.swap = false; renderPop(); commit();
-  if (!popVal.hidden) popVal.focus();
+  ed.t = k; ed.swap = false; ed.rec = k === "key" || k === "holdkey"; renderPop(); commit();
+  if (ed.rec) b.blur(); else if (!popVal.hidden) popVal.focus();
 });
 popVal.addEventListener("input", () => { if (!ed) return; ed.v = popVal.value; commit(); });
 popVal.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") closePop(); });
-$("popSwap").addEventListener("click", () => { if (!ed) return; ed.swap = !ed.swap; ed.swapN = state && state.last ? state.last.n : 0; renderPop(); });
+$("popSwap").addEventListener("click", () => { if (!ed) return; ed.swap = !ed.swap; ed.rec = false; ed.swapN = state && state.last ? state.last.n : 0; renderPop(); });
+$("popRec").addEventListener("click", () => {
+  if (!ed) return;
+  ed.rec = !ed.rec; ed.swap = false; renderPop();
+  if (ed.rec) $("popRec").blur(); else if (!popVal.hidden) popVal.focus();
+});
+$("popOk").addEventListener("click", () => closePop());
+
+// ---------- keys from the keyboard (names = the engine's key names) ----------
+const CODE_KEY = {Enter: "enter", NumpadEnter: "enter", Escape: "esc", Tab: "tab", Space: "space", Backspace: "backspace",
+  Delete: "delete", Insert: "insert", Home: "home", End: "end", PageUp: "pgup", PageDown: "pgdn", ArrowUp: "up", ArrowDown: "down",
+  ArrowLeft: "left", ArrowRight: "right", ContextMenu: "menu", Backquote: "`", Minus: "-", Equal: "=", BracketLeft: "[",
+  BracketRight: "]", Semicolon: ";", Quote: "'", Comma: ",", Period: ".", Slash: "/", Backslash: "\\", IntlBackslash: "\\",
+  CapsLock: "capslock", PrintScreen: "printscreen", ScrollLock: "scrolllock", Pause: "pause", NumLock: "numlock",
+  NumpadAdd: "num+", NumpadSubtract: "num-", NumpadMultiply: "num*", NumpadDivide: "num/", NumpadDecimal: "num.",
+  AudioVolumeUp: "volup", AudioVolumeDown: "voldown", AudioVolumeMute: "mute", MediaPlayPause: "play", MediaTrackNext: "next",
+  MediaTrackPrevious: "prev", MediaStop: "stop", BrowserBack: "browserback", BrowserForward: "browserforward"};
+const MOD_KEY = {Control: "ctrl", Shift: "shift", Alt: "alt", Meta: "win", OS: "win"};
+function codeName(c) {
+  let m;
+  if (CODE_KEY[c]) return CODE_KEY[c];
+  if ((m = c.match(/^Key([A-Z])$/))) return m[1].toLowerCase();
+  if ((m = c.match(/^Digit(\d)$/))) return m[1];
+  if ((m = c.match(/^Numpad(\d)$/))) return "num" + m[1];
+  if ((m = c.match(/^F(\d{1,2})$/)) && +m[1] <= 24) return "f" + m[1];
+  return "";
+}
+let recSolo = "";
+function recSet(combo) {
+  ed.t = ed.t === "holdkey" ? "holdkey" : "key"; ed.v = combo; ed.swap = false;
+  renderPop(); commit();
+}
+window.addEventListener("keydown", e => {
+  if (!ed || !ed.rec) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.repeat) return;
+  const mods = [e.ctrlKey && "ctrl", e.shiftKey && "shift", e.altKey && "alt", e.metaKey && "win"].filter(Boolean);
+  const mod = MOD_KEY[e.key];
+  if (mod) { recSolo = mods.length <= 1 ? mod : ""; return; }   // a modifier alone counts when it is let go
+  recSolo = "";
+  const k = codeName(e.code);
+  if (k) recSet([...mods, k].join("+"));
+}, true);
+window.addEventListener("keyup", e => {
+  if (!ed || !ed.rec) return;
+  e.preventDefault(); e.stopPropagation();
+  if (recSolo && MOD_KEY[e.key] === recSolo) recSet(recSolo);
+  recSolo = "";
+}, true);
 document.addEventListener("mousedown", e => {
   if (!ed || pop.contains(e.target) || ed.anchor.contains(e.target)) return;
   if (ed.swap && e.target.closest("#mapBody .chip")) return;
@@ -605,7 +700,7 @@ function logLine(e) {
   if (typeof e === "string") return `<div>${esc(e)}</div>`;
   const t = `<span class="t">${esc(e.t)}</span>`;
   switch (e.k) {
-    case "press": return `<div class="${e.test ? "dim" : ""}">${t}${e.layer ? `<span class="cap sm">BACK</span>+` : ""}<span class="cap sm">${esc(cap(e.b))}</span>${ic("arrow")}${chip(e.spec)}</div>`;
+    case "press": return `<div class="${e.test ? "dim" : ""}">${t}${viaLayer(e) ? `<span class="cap sm">BACK</span>+` : ""}<span class="cap sm">${esc(cap(e.b))}</span>${ic("arrow")}${chip(e.spec)}</div>`;
     case "connect": return `<div>${t}${ic("plug")}${esc(T("lg_connect"))}: ${esc(e.name)}</div>`;
     case "menu_on": return `<div>${t}${ic("bell")}${esc(T("lg_menu_" + e.kind, e.kind))}</div>`;
     case "menu_off": return `<div>${t}${esc(T("lg_menu_off"))}</div>`;
@@ -619,6 +714,8 @@ function logLine(e) {
   }
   return `<div>${t}${esc(e.k)}</div>`;
 }
+// a press through the layer (BACK + X); BACK alone, short, is shown as just BACK
+const viaLayer = e => e.layer && !(cfg && ((activeProf().map || {})[e.b] === "layer"));
 const rolesText = r => `L: ${T("r_" + r.left, r.left)} · R: ${T("r_" + r.right, r.right)}`;
 
 async function tick() {
@@ -667,7 +764,7 @@ async function update() {
     lastN = l ? l.n : 0;
     const el = $("last");
     el.innerHTML = l
-      ? `${l.layer ? `<span class="cap">BACK</span><b>+</b>` : ""}<span class="cap">${esc(cap(l.b))}</span>${ic("arrow")}${chip(l.spec)}`
+      ? `${viaLayer(l) ? `<span class="cap">BACK</span><b>+</b>` : ""}<span class="cap">${esc(cap(l.b))}</span>${ic("arrow")}${chip(l.spec)}`
       : `<span class="mute">${esc(T("pressAny"))}</span>`;
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
@@ -679,6 +776,7 @@ async function update() {
   $("notifyBtn").classList.toggle("on", !!s.notify);
   $("fullBtn").classList.toggle("on", !!s.pause_fullscreen);
   $("arrowsBtn").classList.toggle("on", !!s.manual_arrows);
+  pickFrom(l);
   // swap mode: the next controller button is the other cell
   if (ed && ed.swap && ed.cell && l && l.n !== ed.swapN) {
     ed.swapN = l.n;
