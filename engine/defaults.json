@@ -15,9 +15,9 @@
       "match": "Visual Studio Code|Antigravity|Cursor|Windsurf",
       "sticks": {"left": "cursor", "right": "scroll"},
       "map": {
-        "A": "key:enter",
+        "A": "mouse:left",
         "B": "key:esc",
-        "X": "mouse:left",
+        "X": "key:enter",
         "Y": "voice",
         "L3": "mouse:right",
         "R3": "stickmode",
@@ -56,9 +56,9 @@
       "match": ".*",
       "sticks": {"left": "cursor", "right": "scroll"},
       "map": {
-        "A": "key:enter",
+        "A": "mouse:left",
         "B": "key:esc",
-        "X": "mouse:left",
+        "X": "key:enter",
         "Y": "voice",
         "L3": "mouse:right",
         "R3": "stickmode",

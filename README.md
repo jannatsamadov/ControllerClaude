@@ -43,10 +43,10 @@ No editor? `start.cmd` starts the engine and opens the panel in the browser.
 |---|---|
 | Left stick | Mouse cursor |
 | Right stick | Scroll |
-| X | Left click. Hold X and move the left stick to select text |
+| A | Left click. Hold A and move the left stick to select text |
 | L3 | Right click |
 | R3 | Right stick: scroll ↔ arrow keys |
-| A / B | Enter / Esc |
+| X / B | Enter / Esc |
 | Y | Voice: hold to talk, tap to switch on / off |
 | D-pad | Arrow keys: choose in Claude's questions and menus |
 | LB / RB | Previous / next tab |
@@ -58,7 +58,7 @@ No editor? `start.cmd` starts the engine and opens the panel in the browser.
 | BACK + LT / RT | Cut · select all |
 | BACK + START | Pause / resume the controller |
 
-Outside the editor (Desktop profile) the sticks, clicks, A / B and voice stay the same; START = Alt+Tab, ⌂ = Windows key, BACK + ← / → = back / forward.
+Outside the editor (Desktop profile) the sticks, clicks, X / B and voice stay the same; START = Alt+Tab, ⌂ = Windows key, BACK + ← / → = back / forward.
 
 > **⌂ opens Xbox Game Bar?** Windows takes that button by default: Settings → Gaming → Game Bar → turn off *Allow your controller to open Game Bar*.
 
