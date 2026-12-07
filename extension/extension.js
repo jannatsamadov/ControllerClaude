@@ -36,7 +36,7 @@ function home() {
   const set = conf().get('home');
   if (set) return set;
   try {
-    return fs.readFileSync(path.join(process.env.LOCALAPPDATA || os.homedir(), 'ControllerClaude', 'home.txt'), 'utf8').trim();
+    return fs.readFileSync(path.join(os.homedir(), '.controller-claude', 'home.txt'), 'utf8').trim();
   } catch { return ''; }
 }
 

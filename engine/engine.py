@@ -24,7 +24,8 @@ PORT = int(os.environ.get("CONTROLLER_CLAUDE_PORT", "47800"))
 DEFAULTS = os.path.join(HERE, "defaults.json")
 PROFILES = os.path.join(HERE, "profiles.json")
 LOGFILE = os.path.join(HERE, "engine.log")
-HOME_FILE = os.path.join(os.environ.get("LOCALAPPDATA", HERE), "ControllerClaude", "home.txt")
+# not under AppData: Microsoft Store Python quietly redirects AppData writes into its own package folder
+HOME_FILE = os.path.join(os.path.expanduser("~"), ".controller-claude", "home.txt")
 FRAME = 1 / 125
 EDITOR_FG = re.compile(r"Visual Studio Code|Antigravity|Cursor|Windsurf", re.I)
 REPEAT_KEYS = {"up", "down", "left", "right", "pgup", "pgdn", "tab", "shift+tab", "backspace", "delete",
