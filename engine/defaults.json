@@ -1,0 +1,112 @@
+{
+  "settings": {
+    "cursor_speed": 1400,
+    "scroll_speed": 1400,
+    "deadzone": 0.15,
+    "touchpad_speed": 1600,
+    "lang": "en",
+    "notify_rumble": true,
+    "focus_on_ask": true,
+    "pause_fullscreen": true
+  },
+  "profiles": [
+    {
+      "name": "Claude Code",
+      "match": "Visual Studio Code|Antigravity|Cursor|Windsurf",
+      "sticks": {"left": "cursor", "right": "scroll"},
+      "map": {
+        "A": "key:enter",
+        "B": "key:esc",
+        "X": "mouse:left",
+        "Y": "voice",
+        "L3": "mouse:right",
+        "R3": "stickmode",
+        "LB": "key:ctrl+pgup",
+        "RB": "key:ctrl+pgdn",
+        "LT": "key:ctrl+c",
+        "RT": "key:ctrl+v",
+        "UP": "key:up",
+        "DOWN": "key:down",
+        "LEFT": "key:left",
+        "RIGHT": "key:right",
+        "START": "claudemenu",
+        "BACK": "layer",
+        "GUIDE": "vscode:claude-vscode.focus",
+        "MISC": "voice",
+        "TOUCH": "mouse:left"
+      },
+      "layer": {
+        "UP": "text:/compact",
+        "DOWN": "text:/context",
+        "LEFT": "text:/model",
+        "RIGHT": "vscode:claude-vscode.newConversation",
+        "A": "vscode:claude-vscode.focus",
+        "B": "key:ctrl+z",
+        "X": "key:shift+tab",
+        "Y": "vscode:claude-vscode.acceptProposedDiff",
+        "LB": "key:ctrl+shift+pgup",
+        "RB": "key:ctrl+shift+pgdn",
+        "LT": "key:ctrl+x",
+        "RT": "key:ctrl+a",
+        "START": "pause"
+      }
+    },
+    {
+      "name": "Desktop",
+      "match": ".*",
+      "sticks": {"left": "cursor", "right": "scroll"},
+      "map": {
+        "A": "key:enter",
+        "B": "key:esc",
+        "X": "mouse:left",
+        "Y": "voice",
+        "L3": "mouse:right",
+        "R3": "stickmode",
+        "LB": "key:ctrl+pgup",
+        "RB": "key:ctrl+pgdn",
+        "LT": "key:ctrl+c",
+        "RT": "key:ctrl+v",
+        "UP": "key:up",
+        "DOWN": "key:down",
+        "LEFT": "key:left",
+        "RIGHT": "key:right",
+        "START": "key:alt+tab",
+        "BACK": "layer",
+        "GUIDE": "key:win",
+        "MISC": "voice",
+        "TOUCH": "mouse:left"
+      },
+      "layer": {
+        "UP": "key:home",
+        "DOWN": "key:end",
+        "LEFT": "key:alt+left",
+        "RIGHT": "key:alt+right",
+        "A": "key:ctrl+l",
+        "B": "key:ctrl+z",
+        "X": "key:ctrl+t",
+        "Y": "key:ctrl+shift+t",
+        "LB": "key:ctrl+shift+pgup",
+        "RB": "key:ctrl+shift+pgdn",
+        "LT": "key:ctrl+x",
+        "RT": "key:ctrl+a",
+        "START": "pause"
+      }
+    }
+  ],
+  "templates": [
+    {"label": "/compact", "action": "text:/compact"},
+    {"label": "/model", "action": "text:/model"},
+    {"label": "/context", "action": "text:/context"},
+    {"label": "/usage", "action": "text:/usage"},
+    {"label": "/resume", "action": "text:/resume"},
+    {"label": "/rewind", "action": "text:/rewind"},
+    {"label": "/config", "action": "text:/config"},
+    {"label": "/memory", "action": "text:/memory"},
+    {"label": "/clear", "action": "text:/clear"},
+    {"label": "New session", "action": "vscode:claude-vscode.newConversation"},
+    {"label": "Accept change", "action": "vscode:claude-vscode.acceptProposedDiff"},
+    {"label": "Reject change", "action": "vscode:claude-vscode.rejectProposedDiff"},
+    {"label": "Mode (Shift+Tab)", "action": "key:shift+tab"},
+    {"label": "Stop (Esc)", "action": "key:esc"}
+  ]
+}

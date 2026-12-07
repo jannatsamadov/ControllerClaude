@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ControllerClaude</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1d2330; --mute:#6b7280; --line:#dde1e7; --on:#2f9e44; --acc:#d9773b; --pad:#eef0f4; --sel:#fbe3d3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181d; --card:#1f232a; --fg:#e6e8ec; --mute:#9aa1ad; --line:#323844; --pad:#2a2f38; --sel:#4a3022; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:14px/1.4 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  svg.i { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  header { display:flex; gap:8px; align-items:center; padding:8px 14px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .brand { display:inline-flex; gap:6px; align-items:center; font-weight:600; }
+  .pill { display:inline-flex; gap:5px; align-items:center; padding:2px 9px; border-radius:99px; background:var(--pad); color:var(--mute); font-size:12px; white-space:nowrap; max-width:280px; overflow:hidden; text-overflow:ellipsis; cursor:default; }
+  .pill b { font-size:11px; }
+  .pill.ok { background:#d3f9d8; color:#1b5e20; } .pill.warn { background:#ffe8cc; color:#8a4b00; } .pill.test { background:var(--acc); color:#fff; }
+  @media (prefers-color-scheme: dark) { .pill.ok { background:#1f3b26; color:#a6e3b0; } .pill.warn { background:#4a3313; color:#ffd8a8; } }
+  .grow { flex:1; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--pad); }
+  .seg button { border:0; background:transparent; color:var(--mute); padding:4px 10px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; font:inherit; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button.sel { background:var(--card); color:var(--fg); font-weight:600; box-shadow:inset 0 -2px 0 var(--acc); }
+  .ib { border:1px solid var(--line); background:var(--pad); color:var(--fg); width:32px; height:30px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+  .ib:hover, .seg button:hover, button.chip:hover { color:var(--acc); }
+  .ib.on { background:var(--acc); border-color:var(--acc); color:#fff; }
+  .tip { color:var(--mute); cursor:help; display:inline-flex; align-items:center; vertical-align:middle; }
+  nav { padding:10px 14px 0; }
+  nav .seg { border-radius:8px 8px 0 0; border-bottom:0; }
+  main { margin:0 14px 14px; padding:14px; background:var(--card); border:1px solid var(--line); border-radius:0 8px 8px 8px; }
+  .tab { display:none; } .tab.sel { display:block; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .side { flex:1; min-width:290px; }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
+  .mute { color:var(--mute); } .mono { font:12px Consolas, monospace; }
+  .clip { max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  svg.pad { width:100%; max-width:560px; height:auto; }
+  svg.pad .b { fill:var(--pad); stroke:var(--line); stroke-width:2; transition:fill .05s; cursor:help; }
+  svg.pad .b.on { fill:var(--on); }
+  svg.pad text { font:600 13px "Segoe UI", sans-serif; fill:var(--mute); text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  svg.pad .body { fill:var(--card); stroke:var(--line); stroke-width:3; }
+  svg.pad .dot, svg.pad .finger { fill:var(--acc); pointer-events:none; }
+  .last { display:flex; align-items:center; gap:8px; min-height:56px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--pad); margin-bottom:10px; font-size:16px; }
+  .last.flash { animation:fl .5s; } @keyframes fl { from { border-color:var(--acc); background:var(--sel); } }
+  .cap { display:inline-flex; align-items:center; justify-content:center; min-width:32px; height:32px; padding:0 8px; border-radius:16px; background:var(--card); border:2px solid var(--line); font-weight:700; font-size:13px; }
+  .cap.sm { min-width:22px; height:20px; padding:0 5px; font-size:11px; border-width:1px; border-radius:10px; }
+  .cap.lit { background:var(--on); border-color:var(--on); color:#fff; }
+  .chip { display:inline-flex; gap:6px; align-items:center; padding:3px 9px; border:1px solid var(--line); border-radius:7px; background:var(--card); color:var(--fg); font:inherit; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  button.chip { cursor:pointer; min-width:70px; }
+  .chip.none { color:var(--mute); }
+  .chip.drop { outline:2px dashed var(--acc); }
+  .chip.swapped { border-color:var(--acc); background:var(--sel); }
+  table.info td { padding:2px 10px 2px 0; vertical-align:top; } table.info td:first-child { color:var(--mute); white-space:nowrap; }
+  .log { font:12px Consolas, monospace; color:var(--mute); max-height:190px; overflow:auto; margin-top:8px; }
+  .log div { display:flex; gap:6px; align-items:center; min-height:24px; } .log .t { opacity:.7; } .log .dim { opacity:.55; }
+  .log .chip { padding:0 6px; font-size:12px; }
+  .map { border-collapse:collapse; width:100%; }
+  .map th { text-align:left; color:var(--mute); font-weight:600; padding:4px; border-bottom:1px solid var(--line); }
+  .map td { padding:3px 4px; border-bottom:1px solid var(--line); }
+  .map td:first-child { width:64px; }
+  .map tr.on td { background:#d3f9d8; } @media (prefers-color-scheme: dark) { .map tr.on td { background:#1f3b26; } }
+  input { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
+  input[type=number] { width:74px; }
+  .num { display:inline-flex; gap:5px; align-items:center; color:var(--mute); }
+  .edit { display:none; } .edit.open { display:flex; }
+  .saved { color:var(--on); font-size:12px; opacity:0; transition:opacity .3s; } .saved.show { opacity:1; }
+  #pop { position:absolute; display:none; z-index:10; width:360px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; box-shadow:0 8px 28px rgba(0,0,0,.25); }
+  #pop.open { display:block; }
+  #pop .types { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+  .hint { color:var(--acc); font-size:12px; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand" data-ic="gamepad">ControllerClaude</span>
+  <span id="hDev" class="pill"></span>
+  <span id="hProf" class="pill" data-tip="tipProfile"></span>
+  <span id="hMode" class="pill"></span>
+  <span id="hPause" class="pill warn" data-tip="tipPaused" hidden></span>
+  <span id="hTest" class="pill test" data-tip="tipTest" hidden></span>
+  <span id="hVs" class="pill" data-tip="tipVs"></span>
+  <span class="grow"></span>
+  <span class="saved" id="saved"></span>
+  <span class="seg" id="lang" data-tip="tipLang"><button data-l="en">EN</button><button data-l="az">AZ</button></span>
+</header>
+<nav><span class="seg" id="tabs"><button data-tab="check" class="sel" data-tip="tipCheck"></button><button data-tab="map" data-tip="tipMap"></button><button data-tab="tpl" data-tip="tipTpl"></button></span></nav>
+<main>
+  <!-- live check -->
+  <section id="check" class="tab sel">
+    <div class="row">
+      <svg class="pad" id="padSvg" viewBox="0 0 600 360" aria-label="controller"></svg>
+      <div class="side">
+        <div class="last" id="last"></div>
+        <table class="info">
+          <tr><td data-t="i_dev"></td><td id="iName">-</td></tr>
+          <tr><td data-t="i_in" data-tip="tip_in"></td><td id="iBack">-</td></tr>
+          <tr><td data-t="i_mic" data-tip="tip_mic"></td><td id="iMic">-</td></tr>
+          <tr id="rTouch"><td data-t="i_touch"></td><td id="iTouch">-</td></tr>
+          <tr id="rExtra"><td data-t="i_extra" data-tip="tip_extra"></td><td id="iExtra"></td></tr>
+          <tr><td data-t="i_win"></td><td id="iTitle" class="clip">-</td></tr>
+          <tr><td data-t="i_roles"></td><td id="iRoles">-</td></tr>
+          <tr><td data-t="i_axes"></td><td id="iAxes" class="mono">-</td></tr>
+        </table>
+        <div class="bar" style="margin-top:8px">
+          <button class="ib" id="rumbleBtn" data-ic="vibrate" data-tip="tipRumble"></button>
+          <button class="ib" id="notifyBtn" data-ic="bell" data-tip="tipNotify"></button>
+          <button class="ib" id="fullBtn" data-ic="monitor" data-tip="tipFull"></button>
+          <button class="ib" id="arrowsBtn" data-ic="move" data-tip="tipArrows"></button>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- buttons -->
+  <section id="map" class="tab">
+    <div class="bar">
+      <span class="seg" id="profSeg"></span>
+      <span class="tip" data-ic="info" data-tip="tipProfiles"></span>
+      <span class="grow"></span>
+      <button class="ib" id="profEdit" data-ic="pencil" data-tip="tipEdit"></button>
+      <button class="ib" id="profCopy" data-ic="copy" data-tip="tipCopy"></button>
+      <button class="ib" id="profDel" data-ic="trash" data-tip="tipDel"></button>
+    </div>
+    <div class="bar edit" id="editBar">
+      <input id="profName" data-tip="tipName" style="width:150px">
+      <input id="profMatch" data-tip="tipMatch" style="flex:1;min-width:220px">
+    </div>
+    <div class="bar">
+      <span class="num" data-tip="tipStickL"><span class="cap sm">L</span><span class="seg" id="stL"></span></span>
+      <span class="num" data-tip="tipStickR"><span class="cap sm">R</span><span class="seg" id="stR"></span></span>
+      <span class="num" data-tip="tipCur" data-ic="pointer"><input type="number" id="sCur" step="100" min="100"></span>
+      <span class="num" data-tip="tipScr" data-ic="updown"><input type="number" id="sScr" step="100" min="100"></span>
+      <span class="num" data-tip="tipDz" data-ic="dot"><input type="number" id="sDz" step="0.01" min="0" max="0.5"></span>
+      <span class="num" data-tip="tipTp" data-ic="touch"><input type="number" id="sTp" step="100" min="100"></span>
+    </div>
+    <table class="map">
+      <thead><tr>
+        <th data-t="thBtn" data-tip="tipThBtn"></th>
+        <th><span data-t="thPress"></span> <span class="tip" data-ic="swap" data-tip="tipDrag"></span></th>
+        <th data-t="thLayer" data-tip="tipThLayer"></th>
+      </tr></thead>
+      <tbody id="mapBody"></tbody>
+    </table>
+    <div class="bar" style="justify-content:flex-end;margin:12px 0 0"><button class="ib" id="resetBtn" data-ic="rotate" data-tip="tipReset"></button></div>
+  </section>
+
+  <!-- START menu -->
+  <section id="tpl" class="tab">
+    <table class="map"><thead><tr><th data-t="thName"></th><th data-t="thAction"></th><th></th></tr></thead><tbody id="tplBody"></tbody></table>
+    <div class="bar" style="margin:12px 0 0"><button class="ib" id="tplAdd" data-ic="plus" data-tip="tipAdd"></button></div>
+  </section>
+</main>
+
+<!-- action editor -->
+<div id="pop">
+  <div class="types" id="popTypes"></div>
+  <div class="bar" style="margin:0"><input id="popVal" autocomplete="off" style="flex:1"><button class="ib" id="popSwap" data-ic="swap" data-tip="tipSwap"></button></div>
+  <div class="hint" id="popHint" hidden></div>
+</div>
+<datalist id="dl-mouse"><option value="left"><option value="right"><option value="middle"></datalist>
+<datalist id="dl-key"></datalist><datalist id="dl-text"></datalist><datalist id="dl-vscode"></datalist>
+
+<script>
+// ---------- icons (lucide, ISC) ----------
+const ICONS = {
+  gamepad: '<line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/>',
+  keyboard: '<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
+  list: '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  minus: '<path d="M5 12h14"/>',
+  click: '<path d="m9 9 5 12 1.8-5.2L21 14Z"/><path d="M7.2 2.2 8 5.1"/><path d="m5.1 8-2.9-.8"/><path d="M14 4.1 12 6"/><path d="m6 12-1.9 2"/>',
+  pointer: '<path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/>',
+  hold: '<path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>',
+  send: '<polyline points="9 10 4 15 9 20"/><path d="M20 4v7a4 4 0 0 1-4 4H4"/>',
+  type: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/>',
+  terminal: '<path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>',
+  toggle: '<rect width="20" height="12" x="2" y="6" rx="6" ry="6"/><circle cx="16" cy="12" r="2"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+  swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+  updown: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+  move: '<polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="22"/>',
+  vibrate: '<path d="m2 8 2 2-2 2 2 2-2 2"/><path d="m22 8-2 2 2 2-2 2 2 2"/><rect width="8" height="14" x="8" y="5" rx="1"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  rotate: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  window: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  dot: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
+  touch: '<rect width="20" height="12" x="2" y="6" rx="2"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+};
+
+// ---------- words (English / Azerbaijani) ----------
+const L = {
+  en: {
+    tab_check: "Check", tab_map: "Buttons", tab_tpl: "Menu",
+    tipCheck: "Live test. While this panel has focus, presses only show here and nothing reaches Claude (cursor and clicks still work).",
+    tipMap: "What each button does", tipTpl: "START menu: Claude commands",
+    tipProfile: "Active profile (picked by the window title)",
+    tipTest: "This panel has focus: presses only show here. Click outside the panel to use them again.",
+    tipPaused: "The controller sends nothing now. A full-screen app (a game) pauses it by itself; BACK + START pauses and resumes it by hand.",
+    tipVs: "Editor extension link", tipLang: "Language",
+    noEngine: "engine off", noPad: "no controller", test: "Test", choice: "Claude choice",
+    paused_game: "Paused: full screen", paused_manual: "Paused",
+    i_dev: "Device", i_in: "Input", i_mic: "Mic", i_touch: "Touchpad", i_extra: "Extra", i_win: "Window", i_roles: "Sticks", i_axes: "Position",
+    tip_in: "SDL: almost every controller · XInput: Xbox-type only",
+    tip_mic: "The controller's own microphone (e.g. DualSense) as a Windows input",
+    tip_extra: "Buttons outside the standard layout. They can get an action in Buttons.",
+    checking: "checking…", notFound: "none",
+    r_cursor: "Cursor", r_scroll: "Scroll", r_arrows: "Arrow keys", r_none: "Nothing",
+    tipRumble: "Vibrate now", tipNotify: "Vibrate when Claude finishes or asks",
+    tipFull: "Pause in full-screen apps (games)", tipArrows: "Scroll stick ↔ arrow keys (same as R3)",
+    pressAny: "Press a button",
+    tipProfiles: "A profile is a set of button actions. The active window picks it: the first profile whose window words match the window title.\n• Claude Code: VS Code, Antigravity, Cursor, Windsurf\n• Desktop: every other window",
+    tipEdit: "Name and window words", tipCopy: "Duplicate profile", tipDel: "Delete profile",
+    tipName: "Profile name", tipMatch: "Words in the window title (| = or, .* = every window)",
+    tipStickL: "Left stick", tipStickR: "Right stick", tipCur: "Cursor speed (px/s)", tipScr: "Scroll speed",
+    tipDz: "Stick dead zone (0–0.5)", tipTp: "Touchpad speed",
+    thBtn: "Button", thPress: "Press", thLayer: "BACK +", tipThBtn: "Press it on the controller: its row lights up", tipThLayer: "While BACK is held",
+    tipDrag: "Drag a cell onto another one: they swap",
+    tipSwap: "Swap: then press another button on the controller, or click another cell",
+    pickSwap: "Press a button on the controller…",
+    tipReset: "Reset everything to defaults", confReset: "Reset all buttons and menu items to defaults?", confDel: "Delete this profile?",
+    thName: "Name", thAction: "Action", tipAdd: "Add item", tipRemove: "Remove",
+    saved: "Saved ✓", err: "Error",
+    tt_none: "Nothing", tt_mouse: "Mouse button (held while pressed)", tt_key: "Key or combo, e.g. ctrl+shift+tab",
+    tt_holdkey: "Key held while pressed", tt_text: "Type text + Enter", tt_type: "Type text", tt_vscode: "Editor command",
+    tt_voice: "Voice: Claude dictation in the editor, Windows voice typing elsewhere. Hold = talk, tap = on/off",
+    tt_claudemenu: "Claude menu (the Menu tab)", tt_stickmode: "Scroll stick ↔ arrow keys",
+    tt_layer: "Layer: hold it to use the BACK + column", tt_pause: "Pause / resume the controller (games, other apps)",
+    t_voice: "Voice", t_claudemenu: "Claude menu", t_stickmode: "Stick ↔ arrows", t_layer: "Layer", t_pause: "Pause",
+    m_left: "Left click", m_right: "Right click", m_middle: "Middle click",
+    ph_mouse: "left", ph_key: "ctrl+shift+tab", ph_holdkey: "shift", ph_text: "/compact", ph_type: "text", ph_vscode: "claude-vscode.focus",
+    lg_connect: "connected", lg_menu_permission: "Claude asks for permission", lg_menu_question: "Claude asks",
+    lg_menu_menu: "Claude menu", lg_menu_off: "choice over", lg_done: "Claude finished", lg_stick: "scroll stick",
+    lg_noext: "editor extension not connected", lg_pause_game: "paused: full-screen app", lg_pause_manual: "paused", lg_resume: "resumed",
+  },
+  az: {
+    tab_check: "Yoxla", tab_map: "Düymələr", tab_tpl: "Menyu",
+    tipCheck: "Canlı yoxlama. Panel fokusda olanda basılan düymələr yalnız burada görünür, Claude-a heç nə getmir (kursor və klik işləyir).",
+    tipMap: "Hər düymə nə edir", tipTpl: "START menyusu: Claude əmrləri",
+    tipProfile: "Aktiv profil (pəncərənin adına görə seçilir)",
+    tipTest: "Panel fokusdadır: düymələr yalnız burada görünür. Yenidən işləməsi üçün paneldən kənara klik et.",
+    tipPaused: "Controller indi heç nə göndərmir. Tam ekran proqram (oyun) onu özü dayandırır; BACK + START əl ilə dayandırır və davam etdirir.",
+    tipVs: "Editor extension bağlantısı", tipLang: "Dil",
+    noEngine: "engine işləmir", noPad: "controller yoxdur", test: "Test", choice: "Claude seçimi",
+    paused_game: "Dayanıb: tam ekran", paused_manual: "Dayanıb",
+    i_dev: "Cihaz", i_in: "Giriş", i_mic: "Mikrofon", i_touch: "Touchpad", i_extra: "Əlavə", i_win: "Pəncərə", i_roles: "Sticklər", i_axes: "Mövqe",
+    tip_in: "SDL: demək olar bütün controller-lər · XInput: yalnız Xbox tipli",
+    tip_mic: "Controller-in öz mikrofonu (məs. DualSense) Windows-da səs girişi kimi",
+    tip_extra: "Standart düzümdən kənar düymələr. Düymələr bölməsində onlara iş vermək olar.",
+    checking: "yoxlanır…", notFound: "yoxdur",
+    r_cursor: "Kursor", r_scroll: "Scroll", r_arrows: "Ox düymələri", r_none: "Heç nə",
+    tipRumble: "İndi titrət", tipNotify: "Claude işi bitirəndə və ya sual verəndə titrət",
+    tipFull: "Tam ekran proqramlarda (oyunlarda) dayan", tipArrows: "Scroll stick-i ↔ ox düymələri (R3 ilə eyni)",
+    pressAny: "Düyməyə bas",
+    tipProfiles: "Profil düymələrin iş dəstidir. Aktiv pəncərə onu seçir: pəncərə sözləri pəncərənin adına uyğun gələn ilk profil.\n• Claude Code: VS Code, Antigravity, Cursor, Windsurf\n• Desktop: qalan bütün pəncərələr",
+    tipEdit: "Ad və pəncərə sözləri", tipCopy: "Profilin surətini çıxar", tipDel: "Profili sil",
+    tipName: "Profilin adı", tipMatch: "Pəncərə adındakı sözlər (| = və ya, .* = bütün pəncərələr)",
+    tipStickL: "Sol stick", tipStickR: "Sağ stick", tipCur: "Kursorun sürəti (piksel/san)", tipScr: "Scroll sürəti",
+    tipDz: "Stick-in ölü zonası (0–0.5)", tipTp: "Touchpad sürəti",
+    thBtn: "Düymə", thPress: "Bas", thLayer: "BACK +", tipThBtn: "Controller-də bas: sətri işıqlanır", tipThLayer: "BACK basılı olanda",
+    tipDrag: "Xananı sürüşdürüb başqa xanaya at: yerlərini dəyişirlər",
+    tipSwap: "Yerini dəyiş: sonra controller-də başqa düyməyə bas və ya başqa xanaya klik et",
+    pickSwap: "Controller-də düyməyə bas…",
+    tipReset: "Hamısını ilkin hala qaytar", confReset: "Bütün düymələr və menyu ilkin hala qayıtsın?", confDel: "Profil silinsin?",
+    thName: "Ad", thAction: "Əməl", tipAdd: "Əlavə et", tipRemove: "Sil",
+    saved: "Saxlandı ✓", err: "Xəta",
+    tt_none: "Heç nə", tt_mouse: "Mouse düyməsi (basılı olduqca basılı qalır)", tt_key: "Düymə və ya kombinasiya, məs. ctrl+shift+tab",
+    tt_holdkey: "Basılı olduqca bu düymə də basılı qalır", tt_text: "Mətn yaz + Enter", tt_type: "Mətn yaz", tt_vscode: "Editor əmri",
+    tt_voice: "Səs: editorda Claude-un səslə yazması, başqa yerdə Windows səs yazısı. Basılı = danış, qısa bas = aç/bağla",
+    tt_claudemenu: "Claude menyusu (Menyu bölməsi)", tt_stickmode: "Scroll stick-i ↔ ox düymələri",
+    tt_layer: "Layer: basılı saxla, BACK + sütunu işləsin", tt_pause: "Controller-i dayandır / davam etdir (oyun, başqa proqram)",
+    t_voice: "Səs", t_claudemenu: "Claude menyusu", t_stickmode: "Stick ↔ oxlar", t_layer: "Layer", t_pause: "Dayandır",
+    m_left: "Sol klik", m_right: "Sağ klik", m_middle: "Orta klik",
+    lg_connect: "qoşuldu", lg_menu_permission: "Claude icazə istəyir", lg_menu_question: "Claude soruşur",
+    lg_menu_menu: "Claude menyusu", lg_menu_off: "seçim bitdi", lg_done: "Claude işi bitirdi", lg_stick: "scroll stick-i",
+    lg_noext: "editor extension qoşulmayıb", lg_pause_game: "dayandı: tam ekran proqram", lg_pause_manual: "dayandı", lg_resume: "davam edir",
+  },
+};
+const CMDS = [
+  ["claude-vscode.focus", "Focus Claude", "Claude-a keç"],
+  ["claude-vscode.blur", "Leave Claude", "Claude-dan çıx"],
+  ["claude-vscode.newConversation", "New session", "Yeni sessiya"],
+  ["claude-vscode.toggleDictation", "Dictation", "Səslə yazma"],
+  ["claude-vscode.acceptProposedDiff", "Accept change", "Dəyişikliyi qəbul et"],
+  ["claude-vscode.rejectProposedDiff", "Reject change", "Dəyişikliyi rədd et"],
+  ["claude-vscode.reopenClosedSession", "Reopen session", "Sessiyanı yenidən aç"],
+  ["claude-vscode.toggleFocusView", "Focus view", "Focus görünüşü"],
+  ["workbench.action.showCommands", "Command palette", "Əmrlər paneli"],
+  ["workbench.action.quickOpen", "Open file", "Fayl aç"],
+  ["workbench.action.terminal.toggleTerminal", "Terminal", "Terminal"],
+  ["workbench.action.togglePanel", "Bottom panel", "Alt panel"],
+  ["workbench.action.toggleSidebarVisibility", "Sidebar", "Yan panel"],
+];
+for (const [id, en, az] of CMDS) { L.en["c_" + id] = en; L.az["c_" + id] = az; }
+
+// ---------- basics ----------
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json", "X-Controller-Claude": "1"}, body: JSON.stringify(body || {})});
+let lang = "en";
+const T = (k, d) => { const v = (L[lang] || {})[k] ?? L.en[k]; return v ?? (d === undefined ? k : d); };
+
+const BTNS = ["A","B","X","Y","LB","RB","LT","RT","L3","R3","UP","DOWN","LEFT","RIGHT","START","BACK","GUIDE","MISC","TOUCH","P1","P2","P3","P4"];
+const CAP = {GUIDE: "⌂", TOUCH: "TP", MISC: "MIC", UP: "↑", DOWN: "↓", LEFT: "←", RIGHT: "→"};
+const cap = b => CAP[b] || b;
+const TYPES = ["", "mouse", "key", "holdkey", "text", "type", "vscode", "voice", "claudemenu", "stickmode", "layer", "pause"];
+const TPL_TYPES = ["text", "type", "key", "vscode"];
+const NOVAL = new Set(["", "voice", "claudemenu", "stickmode", "layer", "pause"]);
+const DL = {mouse: "dl-mouse", key: "dl-key", holdkey: "dl-key", text: "dl-text", type: "dl-text", vscode: "dl-vscode"};
+const GROUP = {mouse: "m", key: "k", holdkey: "k", text: "t", type: "t", vscode: "v"};
+const TYPE_IC = {"": "minus", mouse: "click", key: "keyboard", holdkey: "hold", text: "send", type: "type", vscode: "terminal",
+  voice: "mic", claudemenu: "list", stickmode: "toggle", layer: "layers", pause: "power"};
+const ROLES = ["cursor", "scroll", "arrows", "none"];
+const ROLE_IC = {cursor: "pointer", scroll: "updown", arrows: "move", none: "minus"};
+const TAB_IC = {check: "gamepad", map: "keyboard", tpl: "list"};
+const KEYNAME = {up: "↑", down: "↓", left: "←", right: "→", pgup: "PgUp", pgdn: "PgDn", esc: "Esc", enter: "Enter", ctrl: "Ctrl",
+  shift: "Shift", alt: "Alt", win: "Win", tab: "Tab", space: "Space", backspace: "⌫", delete: "Del", home: "Home", end: "End"};
+const KEYS = "enter esc tab shift+tab space backspace up down left right pgup pgdn home end ctrl+c ctrl+v ctrl+x ctrl+z ctrl+y ctrl+a ctrl+s ctrl+f ctrl+l ctrl+t ctrl+w ctrl+pgup ctrl+pgdn ctrl+shift+pgup ctrl+shift+pgdn ctrl+tab ctrl+shift+tab alt+tab alt+left alt+right ctrl+` win win+h win+d f5".split(" ");
+const TEXTS = "/compact /model /context /usage /resume /rewind /config /memory /clear /init /review".split(" ");
+
+const specParts = s => { const [t, ...r] = (s || "").split(":"); return [t, r.join(":")]; };
+const keyText = v => v.split("+").map(k => KEYNAME[k] || (k.length === 1 ? k.toUpperCase() : k[0].toUpperCase() + k.slice(1))).join("+");
+function specText(spec) {
+  const [t, v] = specParts(spec);
+  if (!t) return "—";
+  if (t === "mouse") return T("m_" + v, v);
+  if (t === "key" || t === "holdkey") return keyText(v);
+  if (t === "vscode") return T("c_" + v, v);
+  if (t === "text" || t === "type") return v;
+  return T("t_" + t, t);
+}
+function chipInner(spec) { const [t] = specParts(spec); return ic(TYPE_IC[t] ?? "minus") + `<span>${esc(specText(spec))}</span>`; }
+function chip(spec) { const [t] = specParts(spec); return `<span class="chip${spec ? "" : " none"}" title="${esc(T("tt_" + (t || "none")))}">${chipInner(spec)}</span>`; }
+function fillChip(el, spec) { const [t] = specParts(spec); el.className = "chip" + (spec ? "" : " none"); el.title = T("tt_" + (t || "none")); el.innerHTML = chipInner(spec); }
+function setHTML(el, h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } }
+function pill(el, h, cls) { setHTML(el, h); el.className = "pill " + (cls || ""); }
+
+let cfg = null, curProf = 0, state = null, focused = false, ticking = false;
+let padKey = null, titleKey = "", logKey = "", lastN = -1, mapHasKey = "";
+const prof = () => cfg.profiles[curProf];
+const activeProf = () => (state && cfg.profiles.find(p => p.name === state.profile)) || cfg.profiles[0];
+
+// ---------- saving (every change, no Save button) ----------
+let saveT = null;
+function queueSave() { titleKey = ""; clearTimeout(saveT); saveT = setTimeout(saveNow, 400); }
+async function saveNow() {
+  clearTimeout(saveT); titleKey = "";
+  const c = JSON.parse(JSON.stringify(cfg));
+  c.templates = c.templates.filter(t => t.label && t.action);
+  let ok = false;
+  try { ok = (await post("/api/config", c)).ok; } catch { /* engine off */ }
+  const s = $("saved"); s.textContent = T(ok ? "saved" : "err"); s.classList.add("show");
+  clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("show"), 1400);
+}
+
+// ---------- language ----------
+function applyLang() {
+  lang = (cfg && cfg.settings && cfg.settings.lang) || "en";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T(e.dataset.t));
+  document.querySelectorAll("[data-tip]").forEach(e => e.title = T(e.dataset.tip));
+  document.querySelectorAll("#tabs button").forEach(b => b.innerHTML = ic(TAB_IC[b.dataset.tab]) + `<span>${esc(T("tab_" + b.dataset.tab))}</span>`);
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("sel", b.dataset.l === lang));
+  $("dl-key").innerHTML = KEYS.map(v => `<option value="${esc(v)}">`).join("");
+  $("dl-text").innerHTML = TEXTS.map(v => `<option value="${esc(v)}">`).join("");
+  $("dl-vscode").innerHTML = CMDS.map(([id]) => `<option value="${id}">${esc(T("c_" + id))}</option>`).join("");
+  if (cfg) { renderProfile(); renderTpl(); }
+  titleKey = logKey = ""; lastN = -1;
+}
+$("lang").onclick = e => { const b = e.target.closest("button"); if (!b || !cfg) return; cfg.settings.lang = b.dataset.l; applyLang(); saveNow(); };
+$("tabs").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#tabs button, .tab").forEach(x => x.classList.remove("sel"));
+  b.classList.add("sel"); $(b.dataset.tab).classList.add("sel"); closePop();
+};
+
+// ---------- controller picture ----------
+const BODY = "M120 72 H480 Q560 72 580 170 Q600 300 540 330 Q500 350 450 290 L410 250 H190 L150 290 Q100 350 60 330 Q0 300 20 170 Q40 72 120 72 Z";
+const SHAPES = [
+  ["LT","r",95,8,90,26,8], ["RT","r",415,8,90,26,8], ["LB","r",85,42,110,22,10], ["RB","r",405,42,110,22,10], ["BODY"],
+  ["TOUCH","r",235,86,130,70,10], ["BACK","c",250,180,13], ["GUIDE","c",300,186,16], ["START","c",350,180,13], ["MISC","c",300,226,9],
+  ["L3","c",140,140,40], ["R3","c",380,230,40],
+  ["UP","r",205,205,24,28,4], ["DOWN","r",205,261,24,28,4], ["LEFT","r",175,235,28,24,4], ["RIGHT","r",231,235,28,24,4],
+  ["Y","c",460,105,17], ["X","c",425,140,17], ["B","c",495,140,17], ["A","c",460,175,17],
+  ["P1","r",170,312,40,16,6], ["P3","r",220,312,40,16,6], ["P4","r",340,312,40,16,6], ["P2","r",390,312,40,16,6],
+];
+const LABELS = {LT: [140,21,"LT"], RT: [460,21,"RT"], LB: [140,53,"LB"], RB: [460,53,"RB"], TOUCH: [300,121,"touchpad",12],
+  BACK: [250,204,"BACK",10], GUIDE: [300,186,"⌂",12], START: [350,204,"START",10], MISC: [300,244,"MIC",9],
+  Y: [460,105,"Y"], X: [425,140,"X"], B: [495,140,"B"], A: [460,175,"A"],
+  UP: [217,219,"↑",11], DOWN: [217,275,"↓",11], LEFT: [189,247,"←",11], RIGHT: [245,247,"→",11],
+  P1: [190,320,"P1",9], P2: [410,320,"P2",9], P3: [240,320,"P3",9], P4: [360,320,"P4",9]};
+function drawPad(has) {
+  const show = b => !has.length || has.includes(b);
+  let h = "";
+  for (const [b, k, x, y, w, hh, rx] of SHAPES) {
+    if (b === "BODY") { h += `<path class="body" d="${BODY}"/>`; continue; }
+    if (!show(b)) continue;
+    h += k === "r"
+      ? `<rect id="b-${b}" class="b" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${rx}"><title></title></rect>`
+      : `<circle id="b-${b}" class="b" cx="${x}" cy="${y}" r="${w}"><title></title></circle>`;
+    if (b === "LT" || b === "RT") h += `<rect id="f-${b}" x="${x}" y="${y}" width="0" height="${hh}" rx="${rx}" fill="var(--acc)" opacity=".55" pointer-events="none"/>`;
+    if (b === "TOUCH") h += `<g id="fingers"></g>`;
+  }
+  for (const [b, [x, y, t, fs]] of Object.entries(LABELS)) {
+    if (show(b)) h += `<text x="${x}" y="${y}"${fs ? ` style="font-size:${fs}px"` : ""}>${t}</text>`;
+  }
+  h += `<circle id="d-L" class="dot" cx="140" cy="140" r="12"/><circle id="d-R" class="dot" cx="380" cy="230" r="12"/>`;
+  $("padSvg").innerHTML = h;
+}
+// hover a button on the picture: what it does now
+function padTitles() {
+  if (!cfg) return;
+  const p = activeProf(), key = lang + "|" + p.name + "|" + padKey;
+  if (key === titleKey) return;
+  titleKey = key;
+  $("padSvg").querySelectorAll("title").forEach(t => {
+    const b = t.parentNode.id.slice(2), m = (p.map || {})[b], l = (p.layer || {})[b];
+    t.textContent = `${cap(b)} → ${specText(m)}` + (l ? `\nBACK + ${cap(b)} → ${specText(l)}` : "");
+  });
+}
+
+// ---------- buttons tab ----------
+function hasList() {
+  const has = state && state.connected && state.has && state.has.length ? state.has : BTNS;
+  const order = b => { const i = BTNS.indexOf(b); return i < 0 ? 100 + parseInt(b.slice(1) || "0", 10) : i; };
+  return [...has].sort((a, b) => order(a) - order(b));
+}
+function renderProfiles() {
+  $("profSeg").innerHTML = cfg.profiles.map((q, i) =>
+    `<button class="${i === curProf ? "sel" : ""}" data-i="${i}" title="${esc(q.match || ".*")}">${ic("window")}<span>${esc(q.name)}</span></button>`).join("");
+}
+function roleSeg(id, side) {
+  const p = prof(); p.sticks = p.sticks || {left: "cursor", right: "scroll"};
+  $(id).innerHTML = ROLES.map(r => `<button class="${p.sticks[side] === r ? "sel" : ""}" data-r="${r}" title="${esc(T("r_" + r))}">${ic(ROLE_IC[r])}</button>`).join("");
+}
+function renderMap() {
+  const p = prof(); p.map = p.map || {}; p.layer = p.layer || {};
+  const btns = hasList();
+  mapHasKey = btns.join();
+  Object.keys({...p.map, ...p.layer}).forEach(b => { if (/^J\d+$/.test(b) && !btns.includes(b)) btns.push(b); });
+  $("mapBody").innerHTML = btns.map(b => `<tr data-btn="${b}"><td><span class="cap">${esc(cap(b))}</span></td>` +
+    `<td><button class="chip" draggable="true" data-col="map" data-b="${b}"></button></td>` +
+    `<td><button class="chip" draggable="true" data-col="layer" data-b="${b}"></button></td></tr>`).join("");
+  $("mapBody").querySelectorAll(".chip").forEach(el => fillChip(el, p[el.dataset.col][el.dataset.b]));
+}
+function renderProfile() {
+  if (curProf >= cfg.profiles.length) curProf = 0;
+  const p = prof(), s = cfg.settings;
+  renderProfiles();
+  $("profName").value = p.name; $("profMatch").value = p.match || "";
+  roleSeg("stL", "left"); roleSeg("stR", "right");
+  $("sCur").value = s.cursor_speed; $("sScr").value = s.scroll_speed; $("sDz").value = s.deadzone; $("sTp").value = s.touchpad_speed;
+  renderMap();
+}
+const setSpec = (g, b, s) => { if (s) g[b] = s; else delete g[b]; };
+function swapCells(a, c) {
+  const p = prof(), va = p[a.col][a.b] || "", vc = p[c.col][c.b] || "";
+  setSpec(p[a.col], a.b, vc); setSpec(p[c.col], c.b, va);
+  renderMap(); queueSave();
+  for (const x of [a, c]) {
+    const el = $("mapBody").querySelector(`.chip[data-col="${x.col}"][data-b="${x.b}"]`);
+    if (el) { el.classList.add("swapped"); setTimeout(() => el.classList.remove("swapped"), 900); }
+  }
+}
+$("profSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; curProf = +b.dataset.i; closePop(); renderProfile(); };
+function setRole(e, side) { const b = e.target.closest("button"); if (!b) return; prof().sticks[side] = b.dataset.r; roleSeg(side === "left" ? "stL" : "stR", side); queueSave(); }
+$("stL").onclick = e => setRole(e, "left");
+$("stR").onclick = e => setRole(e, "right");
+$("profEdit").onclick = () => { $("editBar").classList.toggle("open"); $("profEdit").classList.toggle("on"); };
+$("profName").oninput = () => { const v = $("profName").value.trim(); if (v) { prof().name = v; renderProfiles(); queueSave(); } };
+$("profMatch").oninput = () => { prof().match = $("profMatch").value.trim() || ".*"; renderProfiles(); queueSave(); };
+$("profCopy").onclick = () => { const c = JSON.parse(JSON.stringify(prof())); c.name += " 2"; cfg.profiles.splice(curProf, 0, c); renderProfile(); queueSave(); };
+$("profDel").onclick = () => { if (cfg.profiles.length < 2 || !confirm(T("confDel"))) return; cfg.profiles.splice(curProf, 1); curProf = 0; renderProfile(); queueSave(); };
+const NUMS = {sCur: ["cursor_speed", 1400], sScr: ["scroll_speed", 1400], sDz: ["deadzone", 0.15], sTp: ["touchpad_speed", 1600]};
+for (const [id, [k, d]] of Object.entries(NUMS)) {
+  $(id).onchange = () => { const v = parseFloat($(id).value); cfg.settings[k] = isFinite(v) && v >= 0 ? v : d; queueSave(); };
+}
+$("resetBtn").onclick = async () => {
+  if (!confirm(T("confReset"))) return;
+  const d = await (await fetch("/api/defaults")).json();
+  d.settings.lang = lang; cfg = d; curProf = 0; closePop(); applyLang(); saveNow();
+};
+// click a cell: edit it; in swap mode: swap with it
+$("mapBody").addEventListener("click", e => {
+  const el = e.target.closest(".chip"); if (!el) return;
+  const cell = {col: el.dataset.col, b: el.dataset.b};
+  if (ed && ed.swap && ed.cell) {
+    if (cell.col !== ed.cell.col || cell.b !== ed.cell.b) { const from = ed.cell; closePop(); swapCells(from, cell); }
+    return;
+  }
+  const p = prof();
+  openEditor(el, p[cell.col][cell.b], TYPES, s => { setSpec(p[cell.col], cell.b, s); fillChip(el, s); queueSave(); }, cell);
+});
+// drag a cell onto another: swap
+let drag = null;
+$("mapBody").addEventListener("dragstart", e => {
+  const el = e.target.closest(".chip"); if (!el) return;
+  drag = {col: el.dataset.col, b: el.dataset.b}; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", drag.b); closePop();
+});
+$("mapBody").addEventListener("dragover", e => {
+  const el = e.target.closest(".chip"); if (!el || !drag) return;
+  e.preventDefault();
+  document.querySelectorAll(".chip.drop").forEach(x => { if (x !== el) x.classList.remove("drop"); });
+  el.classList.add("drop");
+});
+$("mapBody").addEventListener("drop", e => {
+  const el = e.target.closest(".chip"); if (!el || !drag) return;
+  e.preventDefault();
+  const from = drag, to = {col: el.dataset.col, b: el.dataset.b}; drag = null;
+  if (from.col !== to.col || from.b !== to.b) swapCells(from, to); else renderMap();
+});
+$("mapBody").addEventListener("dragend", () => { drag = null; document.querySelectorAll(".chip.drop").forEach(x => x.classList.remove("drop")); });
+
+// ---------- action editor (popover) ----------
+const pop = $("pop"), popTypes = $("popTypes"), popVal = $("popVal");
+let ed = null;
+function openEditor(anchor, spec, types, onSet, cell) {
+  const [t, v] = specParts(spec);
+  ed = {anchor, types, onSet, cell, t, v, swap: false, swapN: 0};
+  renderPop();
+  pop.classList.add("open");
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + scrollX + "px";
+  pop.style.top = r.bottom + scrollY + 4 + "px";
+  if (!NOVAL.has(ed.t)) popVal.focus();
+}
+function renderPop() {
+  popTypes.innerHTML = ed.types.map(k => `<button class="ib${k === ed.t ? " on" : ""}" data-k="${k}" title="${esc(T("tt_" + (k || "none")))}">${ic(TYPE_IC[k])}</button>`).join("");
+  popVal.hidden = NOVAL.has(ed.t);
+  popVal.value = ed.v;
+  popVal.setAttribute("list", DL[ed.t] || "");
+  popVal.placeholder = T("ph_" + ed.t, "");
+  popVal.title = T("tt_" + (ed.t || "none"));
+  $("popSwap").hidden = !ed.cell;
+  $("popSwap").classList.toggle("on", ed.swap);
+  $("popHint").hidden = !ed.swap;
+  $("popHint").textContent = T("pickSwap");
+}
+function commit() { const v = ed.v.trim(); ed.onSet(!ed.t ? "" : NOVAL.has(ed.t) ? ed.t : v ? `${ed.t}:${v}` : ""); }
+function closePop() { pop.classList.remove("open"); ed = null; }
+popTypes.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !ed) return;
+  const k = b.dataset.k;
+  if (GROUP[k] !== GROUP[ed.t]) ed.v = k === "mouse" ? "left" : "";
+  ed.t = k; ed.swap = false; renderPop(); commit();
+  if (!popVal.hidden) popVal.focus();
+});
+popVal.addEventListener("input", () => { if (!ed) return; ed.v = popVal.value; commit(); });
+popVal.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") closePop(); });
+$("popSwap").addEventListener("click", () => { if (!ed) return; ed.swap = !ed.swap; ed.swapN = state && state.last ? state.last.n : 0; renderPop(); });
+document.addEventListener("mousedown", e => {
+  if (!ed || pop.contains(e.target) || ed.anchor.contains(e.target)) return;
+  if (ed.swap && e.target.closest("#mapBody .chip")) return;
+  closePop();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && ed) closePop(); });
+
+// ---------- START menu tab ----------
+function renderTpl() {
+  $("tplBody").innerHTML = cfg.templates.map((t, i) =>
+    `<tr><td><input data-i="${i}" value="${esc(t.label)}" style="width:100%"></td><td><button class="chip" data-i="${i}"></button></td>` +
+    `<td style="width:40px"><button class="ib" data-del="${i}" title="${esc(T("tipRemove"))}">${ic("trash")}</button></td></tr>`).join("");
+  $("tplBody").querySelectorAll(".chip").forEach(el => fillChip(el, cfg.templates[+el.dataset.i].action));
+}
+$("tplBody").addEventListener("input", e => {
+  if (e.target.tagName !== "INPUT") return;
+  cfg.templates[+e.target.dataset.i].label = e.target.value.trim(); queueSave();
+});
+$("tplBody").addEventListener("click", e => {
+  const del = e.target.closest("[data-del]");
+  if (del) { cfg.templates.splice(+del.dataset.del, 1); closePop(); renderTpl(); queueSave(); return; }
+  const el = e.target.closest(".chip"); if (!el) return;
+  const t = cfg.templates[+el.dataset.i];
+  openEditor(el, t.action, TPL_TYPES, s => { t.action = s; fillChip(el, s); queueSave(); }, null);
+});
+$("tplAdd").onclick = () => {
+  cfg.templates.push({label: "", action: "text:/"}); renderTpl();
+  const ins = $("tplBody").querySelectorAll("input"); ins[ins.length - 1].focus();
+};
+
+// ---------- check tab buttons ----------
+$("rumbleBtn").onclick = () => post("/api/rumble");
+$("notifyBtn").onclick = () => { cfg.settings.notify_rumble = !(cfg.settings.notify_rumble ?? true); $("notifyBtn").classList.toggle("on", cfg.settings.notify_rumble); saveNow(); };
+$("fullBtn").onclick = () => { cfg.settings.pause_fullscreen = !(cfg.settings.pause_fullscreen ?? true); $("fullBtn").classList.toggle("on", cfg.settings.pause_fullscreen); saveNow(); };
+$("arrowsBtn").onclick = () => post("/api/stickmode", {arrows: !(state && state.manual_arrows)});
+
+// ---------- live state ----------
+function logLine(e) {
+  if (typeof e === "string") return `<div>${esc(e)}</div>`;
+  const t = `<span class="t">${esc(e.t)}</span>`;
+  switch (e.k) {
+    case "press": return `<div class="${e.test ? "dim" : ""}">${t}${e.layer ? `<span class="cap sm">BACK</span>+` : ""}<span class="cap sm">${esc(cap(e.b))}</span>${ic("arrow")}${chip(e.spec)}</div>`;
+    case "connect": return `<div>${t}${ic("plug")}${esc(T("lg_connect"))}: ${esc(e.name)}</div>`;
+    case "menu_on": return `<div>${t}${ic("bell")}${esc(T("lg_menu_" + e.kind, e.kind))}</div>`;
+    case "menu_off": return `<div>${t}${esc(T("lg_menu_off"))}</div>`;
+    case "done": return `<div>${t}${ic("check")}${esc(T("lg_done"))}</div>`;
+    case "stick": return `<div>${t}${ic(ROLE_IC[e.role] || "move")}${esc(T("lg_stick"))}: ${esc(T("r_" + e.role, e.role))}</div>`;
+    case "noext": return `<div>${t}${ic("alert")}${esc(T("lg_noext"))}</div>`;
+    case "do": return `<div>${t}${ic("list")}${chip(e.spec)}</div>`;
+    case "pause": return `<div>${t}${ic("power")}${esc(T("lg_pause_" + e.why, e.why))}</div>`;
+    case "resume": return `<div>${t}${ic("power")}${esc(T("lg_resume"))}</div>`;
+    case "error": return `<div>${t}${ic("alert")}${esc(e.msg)}</div>`;
+  }
+  return `<div>${t}${esc(e.k)}</div>`;
+}
+const rolesText = r => `L: ${T("r_" + r.left, r.left)} · R: ${T("r_" + r.right, r.right)}`;
+
+async function tick() {
+  if (document.hidden || ticking) return;
+  ticking = true;
+  try { await update(); } finally { ticking = false; }
+}
+async function update() {
+  let s;
+  try { s = await (await fetch("/api/state")).json(); } catch { pill($("hDev"), ic("alert") + esc(T("noEngine")), "warn"); return; }
+  state = s;
+  const pressed = new Set(s.buttons), r = s.roles || {left: "cursor", right: "scroll"}, has = s.has || [];
+  // header
+  pill($("hDev"), ic("gamepad") + esc(s.connected ? s.name : T("noPad")), s.connected ? "ok" : "warn");
+  $("hDev").title = s.connected ? `${s.name} · ${s.backend}` : T("noPad");
+  pill($("hProf"), ic("window") + esc(s.profile || "-"));
+  if (s.menu) { pill($("hMode"), ic("bell") + esc(T("choice")), "warn"); $("hMode").title = T("lg_menu_" + s.menu, s.menu); }
+  else { pill($("hMode"), `<b>L</b>${ic(ROLE_IC[r.left] || "minus")}<b>R</b>${ic(ROLE_IC[r.right] || "minus")}`); $("hMode").title = rolesText(r); }
+  $("hPause").hidden = !s.paused; setHTML($("hPause"), ic("power") + esc(T("paused_" + s.paused, "")));
+  $("hTest").hidden = !s.test || !!s.paused; setHTML($("hTest"), ic("eye") + esc(T("test")));
+  pill($("hVs"), ic("plug") + "VS Code", s.vscode_clients ? "ok" : "");
+  // picture
+  const hk = (s.connected ? has : []).join();
+  if (hk !== padKey) { padKey = hk; drawPad(s.connected ? has : []); titleKey = ""; }
+  padTitles();
+  document.querySelectorAll("#padSvg .b").forEach(el => el.classList.toggle("on", pressed.has(el.id.slice(2))));
+  const a = s.axes;
+  const dot = (id, cx, cy, x, y) => { const d = $(id); if (d) { d.setAttribute("cx", cx + x * 28); d.setAttribute("cy", cy - y * 28); } };
+  dot("d-L", 140, 140, a.LX, a.LY); dot("d-R", 380, 230, a.RX, a.RY);
+  for (const k of ["LT", "RT"]) { const f = $("f-" + k); if (f) f.setAttribute("width", 90 * a[k]); }
+  const g = $("fingers"); if (g) setHTML(g, s.touch.map(([x, y]) => `<circle class="finger" cx="${235 + x * 130}" cy="${86 + y * 70}" r="7"/>`).join(""));
+  // info
+  $("iName").textContent = s.name || "-"; $("iBack").textContent = s.backend || "-";
+  $("iMic").textContent = s.mic === null ? T("checking") : (s.mic || T("notFound"));
+  $("rTouch").hidden = !has.includes("TOUCH");
+  $("iTouch").textContent = s.touch_seen ? "✓" : "—";
+  const extra = has.filter(b => /^J\d+$/.test(b));
+  $("rExtra").hidden = !extra.length;
+  setHTML($("iExtra"), extra.map(b => `<span class="cap sm${pressed.has(b) ? " lit" : ""}">${b}</span>`).join(" "));
+  $("iTitle").textContent = s.title || "-"; $("iTitle").title = s.title || "";
+  $("iRoles").textContent = rolesText(r) + (s.manual_arrows ? " (R3)" : "");
+  $("iAxes").textContent = `L ${a.LX.toFixed(2)} ${a.LY.toFixed(2)}  R ${a.RX.toFixed(2)} ${a.RY.toFixed(2)}  T ${a.LT.toFixed(2)} ${a.RT.toFixed(2)}`;
+  // last press
+  const l = s.last;
+  if ((l ? l.n : 0) !== lastN) {
+    lastN = l ? l.n : 0;
+    const el = $("last");
+    el.innerHTML = l
+      ? `${l.layer ? `<span class="cap">BACK</span><b>+</b>` : ""}<span class="cap">${esc(cap(l.b))}</span>${ic("arrow")}${chip(l.spec)}`
+      : `<span class="mute">${esc(T("pressAny"))}</span>`;
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+  const lk = lang + JSON.stringify(s.log);
+  if (lk !== logKey) { logKey = lk; $("log").innerHTML = s.log.map(logLine).join(""); }
+  // buttons tab
+  if (cfg && !ed && hasList().join() !== mapHasKey) renderMap();
+  document.querySelectorAll("#mapBody tr").forEach(tr => tr.classList.toggle("on", pressed.has(tr.dataset.btn)));
+  $("notifyBtn").classList.toggle("on", !!s.notify);
+  $("fullBtn").classList.toggle("on", !!s.pause_fullscreen);
+  $("arrowsBtn").classList.toggle("on", !!s.manual_arrows);
+  // swap mode: the next controller button is the other cell
+  if (ed && ed.swap && ed.cell && l && l.n !== ed.swapN) {
+    ed.swapN = l.n;
+    if (l.b !== ed.cell.b) { const from = ed.cell; closePop(); swapCells(from, {col: from.col, b: l.b}); }
+  }
+}
+
+// ---------- test mode: while this page has focus, the engine only shows presses here ----------
+const focusNow = () => document.hasFocus() && !document.hidden;
+function reportFocus() {
+  const f = focusNow();
+  if (f || focused) post("/api/test", {on: f}).catch(() => {});
+  focused = f;
+}
+window.addEventListener("focus", reportFocus);
+window.addEventListener("blur", reportFocus);
+document.addEventListener("visibilitychange", reportFocus);
+setInterval(reportFocus, 700);
+
+// ---------- start ----------
+document.querySelectorAll("[data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", ic(e.dataset.ic)));
+(async () => {
+  try { cfg = await (await fetch("/api/config")).json(); } catch { cfg = null; }
+  applyLang();
+  reportFocus();
+  tick();
+  setInterval(tick, 50);
+})();
+</script>
+</body>
+</html>

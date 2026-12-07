@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+node_modules/
+engine/engine.log*
+engine/profiles.json
+_old_v1/
+_archive/

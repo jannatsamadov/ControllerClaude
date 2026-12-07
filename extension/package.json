@@ -1,0 +1,32 @@
+{
+  "name": "controller-claude",
+  "displayName": "ControllerClaude",
+  "description": "Drive Claude Code (and the whole desktop) with a game controller.",
+  "version": "0.2.0",
+  "publisher": "local",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/jannatsamadov/ControllerClaude" },
+  "engines": { "vscode": "^1.80.0" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "controllerClaude.openPanel", "title": "Controller: Panel" },
+      { "command": "controllerClaude.claudeMenu", "title": "Controller: Claude menu" },
+      { "command": "controllerClaude.startEngine", "title": "Controller: Start engine" },
+      { "command": "controllerClaude.openInBrowser", "title": "Controller: Open panel in browser" }
+    ],
+    "configuration": {
+      "title": "ControllerClaude",
+      "properties": {
+        "controllerClaude.home": {
+          "type": "string",
+          "default": "",
+          "description": "ControllerClaude folder (with .venv and engine). Empty: the folder the engine last ran from."
+        },
+        "controllerClaude.port": { "type": "number", "default": 47800 }
+      }
+    }
+  }
+}
