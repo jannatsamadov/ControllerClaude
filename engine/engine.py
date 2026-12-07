@@ -32,7 +32,7 @@ REPEAT_KEYS = {"up", "down", "left", "right", "pgup", "pgdn", "tab", "shift+tab"
                "ctrl+pgup", "ctrl+pgdn"}
 VOICE_HOLD = 0.45          # held longer = push-to-talk (stops on release); shorter = toggle (stays on)
 MENU_TIMEOUT = 600         # a Claude choice counts as open at most this long
-ASK_SAME = 3.0             # the hook may report one prompt twice (PermissionRequest + Notification)
+LATE_NOTICE = 30.0         # Notification(permission_prompt) repeats a PermissionRequest ~6 s later
 TEST_TTL = 2.0             # the focused panel renews test mode every ~0.7 s; it ends by itself when the panel goes
 NOTIFY_GAP = 1.5           # at most one "Claude finished / asks" vibration per this many seconds
 MIC_PATTERN = re.compile(r"controller|dualsense|dualshock|8bitdo|gamepad|xbox|wireless controller", re.I)
@@ -161,24 +161,27 @@ class Engine:
         self._notify_t = now
         self.rumble(0.8, 400)
 
-    def set_menu(self, on, kind=""):
+    def set_menu(self, on, kind="", via=""):
         """Claude shows a choice (hook: permission / question) or the START menu opened (kind 'menu').
         A new choice vibrates and moves the keyboard focus to Claude, so the D-pad + A / B answer it.
         kind 'done' (hook: Stop) = Claude finished: vibrate."""
         now = time.perf_counter()
         if on:
             kind = kind or "menu"
-            fresh = self.menu_kind != kind or now - self._menu_t > ASK_SAME or self.menu_until <= now
+            if via == "notification" and self.menu_kind == "permission" and now - self._menu_t < LATE_NOTICE:
+                # the same prompt again: keep it open if still open, never vibrate twice; answered = ignore
+                if self.menu_until > now:
+                    self.menu_until = now + MENU_TIMEOUT
+                return
             self.menu_until, self.menu_kind, self._menu_t = now + MENU_TIMEOUT, kind, now
             if kind == "menu":
                 self.rumble(0.35, 90)
-            elif fresh:
+            else:
                 self.notify()
                 if self.cfg["settings"].get("focus_on_ask", True) and not self.paused():
                     # only the editor window that has focus runs it (extension side)
                     self.send_vscode({"type": "command", "command": "claude-vscode.focus"})
-            if fresh:
-                self._log("menu_on", kind=kind)
+            self._log("menu_on", kind=kind)
             return
         if self.menu_until:
             self.menu_until = 0.0
@@ -558,7 +561,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/config":
                 ENGINE.set_config(body)
             elif path == "/api/menu":
-                ENGINE.set_menu(bool(body.get("on")), body.get("kind", ""))
+                ENGINE.set_menu(bool(body.get("on")), body.get("kind", ""), body.get("via", ""))
             elif path == "/api/do":
                 ENGINE.do(str(body.get("action", "")))
             elif path == "/api/rumble":

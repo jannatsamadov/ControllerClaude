@@ -11,7 +11,12 @@ process.stdin.on('end', async () => {
   try { ev = JSON.parse(input); } catch { /* no payload */ }
   const name = ev.hook_event_name || '';
   let body = null;
-  if (name === 'PermissionRequest' || name === 'Notification') body = { on: true, kind: 'permission' };
+  if (name === 'PermissionRequest') body = { on: true, kind: 'permission' };
+  else if (name === 'Notification') {
+    // permission_prompt repeats a PermissionRequest ~6 s later (the engine ignores the repeat); idle reminders: nothing
+    const t = ev.notification_type || '';
+    if (!t || t === 'permission_prompt' || t === 'elicitation_dialog') body = { on: true, kind: 'permission', via: 'notification' };
+  }
   else if (name === 'PreToolUse') body = { on: true, kind: 'question' };
   else if (name === 'Stop') body = { on: false, kind: 'done' };
   else if (name === 'PostToolUse' || name === 'UserPromptSubmit') body = { on: false };
