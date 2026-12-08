@@ -7,7 +7,7 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 ## What it does
 
 - **Voice first.** Hold Y and talk: Claude's own dictation in the editor, Windows voice typing everywhere else.
-- **Answer Claude from the couch.** When Claude asks for permission or asks a question, the controller buzzes and the keyboard focus jumps to Claude: D-pad to choose, A to confirm, B to cancel.
+- **Answer Claude from the couch.** When Claude asks for permission or asks a question, the controller buzzes: D-pad to choose, X (Enter) to confirm, B to cancel. Moving the focus to Claude by itself is an option in the panel (off: with several Claude chats open it can pick the wrong one).
 - **Buzz when it's done.** The controller vibrates when Claude finishes, so you can look away.
 - **START menu.** /compact, /model, /context … are typed into Claude's box and you press Enter; new session, accept change … run at once.
 - **The whole desktop.** Outside the editor the same controller is a mouse and keyboard.
@@ -53,10 +53,9 @@ No editor? `start.cmd` starts the engine and opens the panel in the browser.
 | LB / RB | Previous / next tab |
 | LT / RT | Copy / paste |
 | START | Claude menu |
-| ⌂ | Focus Claude's input |
 | BACK (short, alone) | Types /compact; Enter runs it |
 | BACK + ↑ ↓ ← → | Type /compact · /context · /model · new session |
-| BACK + A / X / Y / B | Focus Claude · Shift+Tab (mode) · accept change · undo |
+| BACK + X / Y / B | Shift+Tab (mode) · accept change · undo |
 | BACK + LT / RT | Cut · select all |
 | BACK + START | Pause / resume the controller |
 
@@ -77,7 +76,7 @@ ControllerClaude/
 │  ├─ defaults.json     default profiles and START menu (your changes are saved to profiles.json)
 │  └─ ui/index.html     the panel: Check · Buttons · Menu, English / Azerbaijani
 ├─ extension/           editor extension: starts the engine, 🎮 status item, runs Claude commands
-├─ hooks/menu-signal.mjs  Claude Code hook: Claude asks → buzz + focus; Claude finished → buzz
+├─ hooks/menu-signal.mjs  Claude Code hook: Claude asks → buzz; Claude finished → buzz
 ├─ controller-claude-0.2.0.vsix  the extension, ready to install
 ├─ setup.cmd            one-time setup (again after a Windows reinstall)
 └─ start.cmd            engine + panel in the browser, without an editor

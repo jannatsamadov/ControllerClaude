@@ -6,7 +6,7 @@
     "touchpad_speed": 1600,
     "lang": "en",
     "notify_rumble": true,
-    "focus_on_ask": true,
+    "focus_on_ask": false,
     "pause_fullscreen": true
   },
   "profiles": [
@@ -31,12 +31,8 @@
         "RIGHT": "key:right",
         "START": "claudemenu",
         "BACK": "layer",
-        "GUIDE": "vscode:claude-vscode.focus",
         "MISC": "voice",
         "TOUCH": "mouse:left"
-      },
-      "hold": {
-        "B": "key:backspace"
       },
       "layer": {
         "BACK": "type:/compact",
@@ -44,7 +40,6 @@
         "DOWN": "type:/context",
         "LEFT": "type:/model",
         "RIGHT": "vscode:claude-vscode.newConversation",
-        "A": "vscode:claude-vscode.focus",
         "B": "key:ctrl+z",
         "X": "key:shift+tab",
         "Y": "vscode:claude-vscode.acceptProposedDiff",
@@ -79,9 +74,6 @@
         "GUIDE": "key:win",
         "MISC": "voice",
         "TOUCH": "mouse:left"
-      },
-      "hold": {
-        "B": "key:backspace"
       },
       "layer": {
         "UP": "key:home",

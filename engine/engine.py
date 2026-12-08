@@ -33,8 +33,6 @@ REPEAT_KEYS = {"up", "down", "left", "right", "pgup", "pgdn", "tab", "shift+tab"
 VOICE_HOLD = 0.45          # held longer = push-to-talk (stops on release); shorter = toggle (stays on)
 MENU_TIMEOUT = 600         # a Claude choice counts as open at most this long
 TAP_TIME = 0.45            # BACK let go within this, alone = BACK's own action (its cell in the BACK + column)
-HOLD_TIME = 0.4            # a button with a Hold action: let go sooner = its Press action, held longer = Hold
-WORD_AFTER = 1.5           # Backspace / Delete held this long: whole words (Ctrl+Backspace / Ctrl+Delete)
 LATE_NOTICE = 30.0        # Notification(permission_prompt) repeats a PermissionRequest ~6 s later
 TEST_TTL = 2.0             # the focused panel renews test mode every ~0.7 s; it ends by itself when the panel goes
 NOTIFY_GAP = 1.5           # at most one "Claude finished / asks" vibration per this many seconds
@@ -88,7 +86,6 @@ class Engine:
         self.profile = self.cfg["profiles"][-1]
         self.layer_on = False
         self._tap = {}                 # layer button (BACK) -> when it went down, while no other button joined it
-        self._pending = {}             # button with a Hold action -> when it went down, not decided yet
         self.roles = {"left": "cursor", "right": "scroll"}
         self.active = {}            # button -> {"spec", "t", "next", "voice"}
         self.prev = set()
@@ -183,7 +180,7 @@ class Engine:
                 self.rumble(0.35, 90)
             else:
                 self.notify()
-                if self.cfg["settings"].get("focus_on_ask", True) and not self.paused():
+                if self.cfg["settings"].get("focus_on_ask", False) and not self.paused():
                     # only the editor window that has focus runs it (extension side)
                     self.send_vscode({"type": "command", "command": "claude-vscode.focus"})
             self._log("menu_on", kind=kind)
@@ -290,7 +287,7 @@ class Engine:
                 self._release(b, now)
         self._was_test = test
         prof = self.profile
-        base, layer, hold = prof.get("map", {}), prof.get("layer", {}), prof.get("hold", {})
+        base, layer = prof.get("map", {}), prof.get("layer", {})
         layer_btns = {b for b, s in base.items() if s == "layer"}
         pressed = st["buttons"]
         self.layer_on = bool(pressed & layer_btns)
@@ -303,9 +300,6 @@ class Engine:
                 self._tap[b] = now           # maybe a short press of BACK alone
             elif on_layer:
                 self._tap.clear()            # BACK + another button: not a tap
-            elif hold.get(b):
-                self._pending[b] = now       # two jobs: let go soon = its Press action, held = its Hold action
-                continue
             self._seq += 1
             self.last = {"b": b, "spec": spec, "layer": on_layer, "test": test, "n": self._seq}
             self._log("press", b=b, spec=spec, layer=on_layer, test=test)
@@ -317,35 +311,25 @@ class Engine:
         for b in self.prev - pressed:
             t0 = self._tap.pop(b, None)
             if t0 is not None and now - t0 < TAP_TIME and not paused:
-                self._fire(b, layer.get(b, ""), now, test, layer=True)
-            if self._pending.pop(b, None) is not None and not paused:
-                self._fire(b, base.get(b, ""), now, test)       # short press: its Press action
+                self._layer_tap(b, layer.get(b, ""), now, test)
             self._release(b, now)
         self.prev = set(pressed)
         if paused:
             self.stick_dir = {"left": None, "right": None}
             self.touch_last = None
             return
-        for b, t0 in list(self._pending.items()):
-            if now - t0 >= HOLD_TIME:
-                del self._pending[b]
-                self._fire(b, hold.get(b, ""), now, test, held=True)
         self._repeat(now)
         self._sticks(st["axes"], dt, now, test)
         self._touchpad(st, test)
 
     # ---------- buttons ----------
-    def _fire(self, b, spec, now, test, layer=False, held=False):
-        """A press decided later: BACK alone and short (its cell in the BACK + column, default: type /compact),
-        or a button with a Hold action (short = its Press action, held = its Hold action)."""
+    def _layer_tap(self, b, spec, now, test):
+        """BACK pressed and let go alone: the action in BACK's own cell of the BACK + column (default: type /compact)."""
         self._seq += 1
-        self.last = {"b": b, "spec": spec, "layer": layer, "hold": held, "test": test, "n": self._seq}
-        self._log("press", b=b, spec=spec, layer=layer, hold=held, test=test)
+        self.last = {"b": b, "spec": spec, "layer": True, "test": test, "n": self._seq}
+        self._log("press", b=b, spec=spec, layer=True, test=test)
         if spec and (not test or spec.startswith("mouse:")):
-            self._press(b, spec, now)        # a short press: the caller's _release lets it go
-            entry = self.active.get(b)
-            if held and entry and entry["next"]:
-                entry["next"] = now + 0.15   # already held: repeat soon
+            self._press(b, spec, now)        # the caller's _release lets it go
 
     def _press(self, b, spec, now):
         kind, _, arg = spec.partition(":")
@@ -395,20 +379,14 @@ class Engine:
 
     def _release_all(self):
         now = time.perf_counter()
-        self._pending.clear()
         for b in list(self.active):
             self._release(b, now)
 
     def _repeat(self, now):
         for entry in self.active.values():
             if entry["next"] and now >= entry["next"]:
-                keys = entry["spec"].partition(":")[2]
-                if keys.lower() in ("backspace", "delete") and now - entry["t"] >= WORD_AFTER:
-                    winio.combo("ctrl+" + keys)     # held long: whole words
-                    entry["next"] = now + 0.1
-                else:
-                    winio.combo(keys)
-                    entry["next"] = now + 0.06
+                winio.combo(entry["spec"].partition(":")[2])
+                entry["next"] = now + 0.06
 
     # ---------- voice ----------
     def _voice_start(self):
