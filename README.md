@@ -46,7 +46,8 @@ No editor? `start.cmd` starts the engine and opens the panel in the browser.
 | A | Left click. Hold A and move the left stick to select text |
 | L3 | Right click |
 | R3 | Right stick: scroll ↔ arrow keys |
-| X / B | Enter / Esc |
+| X | Enter |
+| B | Esc. Hold B to delete text (after 1.5 s word by word) |
 | Y | Voice: hold to talk, tap to switch on / off |
 | D-pad | Arrow keys: choose in Claude's questions and menus |
 | LB / RB | Previous / next tab |

@@ -143,6 +143,7 @@
       <thead><tr>
         <th style="white-space:nowrap"><span data-t="thBtn" data-tip="tipThBtn"></span> <button class="ib sm" id="pickBtn" data-ic="gamepad" data-tip="tipPick"></button></th>
         <th><span data-t="thPress"></span> <span class="tip" data-ic="swap" data-tip="tipDrag"></span></th>
+        <th data-t="thHold" data-tip="tipThHold"></th>
         <th data-t="thLayer" data-tip="tipThLayer"></th>
       </tr></thead>
       <tbody id="mapBody"></tbody>
@@ -232,7 +233,7 @@ const L = {
     tipName: "Profile name", tipMatch: "Words in the window title (| = or, .* = every window)",
     tipStickL: "Left stick", tipStickR: "Right stick", tipCur: "Cursor speed (px/s)", tipScr: "Scroll speed",
     tipDz: "Stick dead zone (0–0.5)", tipTp: "Touchpad speed",
-    thBtn: "Button", thPress: "Press", thLayer: "BACK +", tipThBtn: "Press it on the controller: its row lights up", tipThLayer: "While BACK is held. BACK's own row: BACK pressed alone, short",
+    thBtn: "Button", thPress: "Press", thHold: "Hold", tipThHold: "Held down (0.4 s or longer). When set, Press works on a short press", thLayer: "BACK +", tipThBtn: "Press it on the controller: its row lights up", tipThLayer: "While BACK is held. BACK's own row: BACK pressed alone, short",
     tipPick: "Press a button on the controller: its cell opens, ready for keyboard keys",
     tipRec: "Take from the keyboard: press a key or a combo", recHint: "Press a key or a combo on the keyboard, then ✓",
     tipOk: "Done", tipTap: "BACK alone, short press",
@@ -278,7 +279,7 @@ const L = {
     tipName: "Profilin adı", tipMatch: "Pəncərə adındakı sözlər (| = və ya, .* = bütün pəncərələr)",
     tipStickL: "Sol stick", tipStickR: "Sağ stick", tipCur: "Kursorun sürəti (piksel/san)", tipScr: "Scroll sürəti",
     tipDz: "Stick-in ölü zonası (0–0.5)", tipTp: "Touchpad sürəti",
-    thBtn: "Düymə", thPress: "Bas", thLayer: "BACK +", tipThBtn: "Controller-də bas: sətri işıqlanır", tipThLayer: "BACK basılı olanda. BACK-ın öz sətri: BACK tək, qısa basılanda",
+    thBtn: "Düymə", thPress: "Bas", thHold: "Basılı", tipThHold: "Basılı saxlayanda (0.4 san. və çox). Doludursa, Bas qısa basanda işləyir", thLayer: "BACK +", tipThBtn: "Controller-də bas: sətri işıqlanır", tipThLayer: "BACK basılı olanda. BACK-ın öz sətri: BACK tək, qısa basılanda",
     tipPick: "Controller-də düyməyə bas: onun xanası açılır, klaviaturadan düymə vermək olar",
     tipRec: "Klaviaturadan götür: düyməyə və ya kombinasiyaya bas", recHint: "Klaviaturada düyməyə və ya kombinasiyaya bas, sonra ✓",
     tipOk: "Hazır", tipTap: "BACK tək, qısa basılanda",
@@ -448,8 +449,8 @@ function padTitles() {
   if (key === titleKey) return;
   titleKey = key;
   $("padSvg").querySelectorAll("title").forEach(t => {
-    const b = t.parentNode.id.slice(2), m = (p.map || {})[b], l = (p.layer || {})[b];
-    t.textContent = `${cap(b)} → ${specText(m)}` + (!l ? "" : m === "layer" ? `\n${T("tipTap")} → ${specText(l)}` : `\nBACK + ${cap(b)} → ${specText(l)}`);
+    const b = t.parentNode.id.slice(2), m = (p.map || {})[b], l = (p.layer || {})[b], h = (p.hold || {})[b];
+    t.textContent = `${cap(b)} → ${specText(m)}` + (h ? `\n${T("thHold")} → ${specText(h)}` : "") + (!l ? "" : m === "layer" ? `\n${T("tipTap")} → ${specText(l)}` : `\nBACK + ${cap(b)} → ${specText(l)}`);
   });
 }
 
@@ -468,12 +469,13 @@ function roleSeg(id, side) {
   $(id).innerHTML = ROLES.map(r => `<button class="${p.sticks[side] === r ? "sel" : ""}" data-r="${r}" title="${esc(T("r_" + r))}">${ic(ROLE_IC[r])}</button>`).join("");
 }
 function renderMap() {
-  const p = prof(); p.map = p.map || {}; p.layer = p.layer || {};
+  const p = prof(); p.map = p.map || {}; p.layer = p.layer || {}; p.hold = p.hold || {};
   const btns = hasList();
   mapHasKey = btns.join();
-  Object.keys({...p.map, ...p.layer}).forEach(b => { if (/^J\d+$/.test(b) && !btns.includes(b)) btns.push(b); });
+  Object.keys({...p.map, ...p.hold, ...p.layer}).forEach(b => { if (/^J\d+$/.test(b) && !btns.includes(b)) btns.push(b); });
   $("mapBody").innerHTML = btns.map(b => `<tr data-btn="${b}"><td><span class="cap">${esc(cap(b))}</span></td>` +
     `<td><button class="chip" draggable="true" data-col="map" data-b="${b}"></button></td>` +
+    `<td><button class="chip" draggable="true" data-col="hold" data-b="${b}"></button></td>` +
     `<td><button class="chip" draggable="true" data-col="layer" data-b="${b}"></button></td></tr>`).join("");
   $("mapBody").querySelectorAll(".chip").forEach(el => fillChip(el, p[el.dataset.col][el.dataset.b]));
   // the layer button's own cell in the BACK + column = BACK pressed alone
@@ -546,7 +548,7 @@ function pickFrom(l) {
   pick.n = l.n;
   if (l.spec === "layer" && !l.layer) return;     // BACK went down: wait for its partner, or for BACK alone
   pick = null; $("pickBtn").classList.remove("on"); pickQuiet = Date.now() + 1200;
-  const el = $("mapBody").querySelector(`.chip[data-col="${l.layer ? "layer" : "map"}"][data-b="${l.b}"]`);
+  const el = $("mapBody").querySelector(`.chip[data-col="${l.layer ? "layer" : l.hold ? "hold" : "map"}"][data-b="${l.b}"]`);
   if (el) { el.scrollIntoView({block: "center"}); openCell(el, true); }
 }
 // drag a cell onto another: swap
@@ -700,7 +702,7 @@ function logLine(e) {
   if (typeof e === "string") return `<div>${esc(e)}</div>`;
   const t = `<span class="t">${esc(e.t)}</span>`;
   switch (e.k) {
-    case "press": return `<div class="${e.test ? "dim" : ""}">${t}${viaLayer(e) ? `<span class="cap sm">BACK</span>+` : ""}<span class="cap sm">${esc(cap(e.b))}</span>${ic("arrow")}${chip(e.spec)}</div>`;
+    case "press": return `<div class="${e.test ? "dim" : ""}">${t}${viaLayer(e) ? `<span class="cap sm">BACK</span>+` : ""}<span class="cap sm">${esc(cap(e.b))}</span>${e.hold ? ic("hold") : ""}${ic("arrow")}${chip(e.spec)}</div>`;
     case "connect": return `<div>${t}${ic("plug")}${esc(T("lg_connect"))}: ${esc(e.name)}</div>`;
     case "menu_on": return `<div>${t}${ic("bell")}${esc(T("lg_menu_" + e.kind, e.kind))}</div>`;
     case "menu_off": return `<div>${t}${esc(T("lg_menu_off"))}</div>`;
@@ -764,7 +766,7 @@ async function update() {
     lastN = l ? l.n : 0;
     const el = $("last");
     el.innerHTML = l
-      ? `${viaLayer(l) ? `<span class="cap">BACK</span><b>+</b>` : ""}<span class="cap">${esc(cap(l.b))}</span>${ic("arrow")}${chip(l.spec)}`
+      ? `${viaLayer(l) ? `<span class="cap">BACK</span><b>+</b>` : ""}<span class="cap">${esc(cap(l.b))}</span>${l.hold ? ic("hold") : ""}${ic("arrow")}${chip(l.spec)}`
       : `<span class="mute">${esc(T("pressAny"))}</span>`;
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
