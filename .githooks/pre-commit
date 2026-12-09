@@ -5,6 +5,6 @@ PY=.venv/Scripts/python.exe
 [ -x "$PY" ] || PY=python
 if ! "$PY" -m unittest discover -s tests -q; then
   echo "pre-commit: a feature test failed, commit refused."
-  echo "Fix the code, or if the change is wanted, change its test in the same commit (CONTRIBUTING.md)."
+  echo "Fix the code, or if the change is wanted, change its test in the same commit."
   exit 1
 fi
