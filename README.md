@@ -78,6 +78,9 @@ ControllerClaude/
 ├─ extension/           editor extension: starts the engine, 🎮 status item, runs Claude commands
 ├─ hooks/menu-signal.mjs  Claude Code hook: Claude asks → buzz; Claude finished → buzz
 ├─ controller-claude-0.2.0.vsix  the extension, ready to install
+├─ tests/test_features.py  one test per feature; .githooks/pre-commit refuses a commit that breaks one
+├─ CHANGES.md           what changed, newest first, in plain words
+├─ CONTRIBUTING.md      how to change the repo without undoing someone else's work
 ├─ setup.cmd            one-time setup (again after a Windows reinstall)
 └─ start.cmd            engine + panel in the browser, without an editor
 ```

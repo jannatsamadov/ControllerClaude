@@ -34,6 +34,9 @@
         "MISC": "voice",
         "TOUCH": "mouse:left"
       },
+      "hold": {
+        "B": "key:backspace"
+      },
       "layer": {
         "BACK": "type:/compact",
         "UP": "type:/compact",
@@ -74,6 +77,9 @@
         "GUIDE": "key:win",
         "MISC": "voice",
         "TOUCH": "mouse:left"
+      },
+      "hold": {
+        "B": "key:backspace"
       },
       "layer": {
         "UP": "key:home",

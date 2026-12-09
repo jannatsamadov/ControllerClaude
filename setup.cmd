@@ -4,6 +4,7 @@ rem Python venv with pygame, the editor extension, and the pointer the extension
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (python -m venv .venv || goto :eof)
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q pygame || goto :eof
+git config core.hooksPath .githooks 2>nul
 if not exist "%USERPROFILE%\.controller-claude" mkdir "%USERPROFILE%\.controller-claude"
 >"%USERPROFILE%\.controller-claude\home.txt" echo %~dp0
 for %%f in (controller-claude-*.vsix) do set "VSIX=%%~ff"
