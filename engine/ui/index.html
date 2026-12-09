@@ -795,9 +795,13 @@ async function update() {
   }
 }
 
-// ---------- test mode: while this page has focus, the engine only shows presses here ----------
+// ---------- test mode: while this page is in front, the engine only shows presses here ----------
+// In the editor the extension reports it (the panel is the active tab of the focused window), so a click on the
+// panel's tab or border, which takes the keyboard focus out of this page, does not end it. In a browser: page focus.
+const EMBED = new URLSearchParams(location.search).has("embed");
 const focusNow = () => document.hasFocus() && !document.hidden;
 function reportFocus() {
+  if (EMBED) return;
   const f = focusNow();
   if (f || focused) post("/api/test", {on: f}).catch(() => {});
   focused = f;

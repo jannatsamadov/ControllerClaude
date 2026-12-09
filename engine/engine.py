@@ -98,7 +98,7 @@ class Engine:
         self.menu_until = 0.0       # Claude shows a choice (hook) or the START menu is open
         self.menu_kind = ""
         self._menu_t = 0.0
-        self.test_until = 0.0       # the panel has focus: presses only show there
+        self.test_until = 0.0       # the panel is in front: presses only show there
         self._was_test = False
         self.last = None            # last pressed button, for the panel
         self._seq = 0
@@ -315,7 +315,7 @@ class Engine:
             if b in layer_btns or not spec:
                 continue
             if test and not spec.startswith("mouse:"):
-                continue                     # the panel has focus: only the cursor and clicks work
+                continue                     # the panel is in front: only the cursor and clicks work
             self._press(b, spec, now)
         for b in self.prev - pressed:
             t0 = self._tap.pop(b, None)
@@ -464,7 +464,7 @@ class Engine:
             if role != "arrows" or test:
                 self.stick_dir[side] = None
             if test and role != "cursor":
-                continue                             # the panel has focus: no arrow keys, no scrolling
+                continue                             # the panel is in front: no arrow keys, no scrolling
             if role == "arrows":
                 self._arrows(side, x, y, now)
                 continue

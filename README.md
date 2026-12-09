@@ -12,11 +12,11 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 - **START menu.** /compact, /model, /context … are typed into Claude's box and you press Enter; new session, accept change … run at once.
 - **The whole desktop.** Outside the editor the same controller is a mouse and keyboard.
 - **Games stay yours.** A full-screen app (a game) pauses the controller by itself; BACK + START pauses and resumes it by hand. Editor commands only reach the editor window you are looking at.
-- **A panel** to test the controller live and remap any button: drag one action onto another to swap them, or press ⇄ and then a controller button. Or press 🎮 above the table, then the controller button, then keys on the keyboard: they become that button's action. While the panel has focus, presses only show there and never reach Claude.
+- **A panel** to test the controller live and remap any button: drag one action onto another to swap them, or press ⇄ and then a controller button. Or press 🎮 above the table, then the controller button, then keys on the keyboard: they become that button's action. While the panel is the active tab, the buttons only light up there and never reach Claude; the cursor and clicks still work.
 
 ## Install
 
-**Just the extension.** Download [controller-claude-0.4.0.vsix](controller-claude-0.4.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
+**Just the extension.** Download [controller-claude-0.5.0.vsix](controller-claude-0.5.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
 
 1. looks for Python 3 (3.8 or newer, the latest is fine); with none it offers to install the latest Python (winget) or opens python.org;
 2. lays out its copy of the engine in `%USERPROFILE%\.controller-claude` (one time, a few seconds; nothing is downloaded: the engine needs only Python and the SDL3.dll it brings);
@@ -92,7 +92,7 @@ ControllerClaude/
 │  ├─ setup.js          without a clone: finds Python, sets up the engine copy in ~/.controller-claude, adds the hook
 │  └─ build.cmd         builds the .vsix with a copy of the engine and the hook
 ├─ hooks/menu-signal.py   Claude Code hook: Claude asks → buzz; Claude finished → buzz (menu-signal.mjs: the same for node)
-├─ controller-claude-0.4.0.vsix  the extension, ready to install
+├─ controller-claude-0.5.0.vsix  the extension, ready to install
 ├─ tests/               one test per feature (and the hook); .githooks/pre-commit refuses a commit that breaks one
 ├─ setup.cmd            one-time setup (again after a Windows reinstall)
 └─ start.cmd            engine + panel in the browser, without an editor

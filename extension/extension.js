@@ -11,7 +11,7 @@ const { spawn } = require('child_process');
 const setup = require('./setup');
 const VERSION = require('./package.json').version;
 
-let statusItem, pollTimer, retryTimer, sseReq, panel, extPath, stopped = false, lang = 'en';
+let statusItem, pollTimer, retryTimer, testTimer, sseReq, panel, extPath, stopped = false, testOn = false, lang = 'en';
 const STR = {
   en: {
     pick: 'Claude — D-pad: choose · A: run · B: close',
@@ -227,7 +227,16 @@ async function poll() {
   }
 }
 
-// ---- panel: the engine's page in a webview; keyboard focus goes into it, so the page knows it has focus ----
+// ---- test mode: while the panel is the active tab of the focused window, the controller's buttons only light up
+// there (the cursor and clicks still work). Not the page's own keyboard focus: a click on the panel's tab or border
+// takes that away, and RB would switch tabs again. ----
+function reportTest() {
+  const on = !!panel && panel.active && vscode.window.state.focused;
+  if (on || testOn) request('POST', '/api/test', { on }).catch(() => {});
+  testOn = on;
+}
+
+// ---- panel: the engine's page in a webview; keyboard focus goes into it ----
 function openPanel() {
   if (panel) { panel.reveal(); return; }
   panel = vscode.window.createWebviewPanel('controllerClaude', 'Controller', vscode.ViewColumn.Active,
@@ -236,7 +245,7 @@ function openPanel() {
   panel.webview.html = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src http://127.0.0.1:${p}; style-src 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <style>html,body,iframe{margin:0;padding:0;border:0;width:100%;height:100%;overflow:hidden}</style></head>
-<body><iframe id="f" src="http://127.0.0.1:${p}/"></iframe>
+<body><iframe id="f" src="http://127.0.0.1:${p}/?embed=1"></iframe>
 <script nonce="${nonce}">
   const f = document.getElementById('f');
   const give = () => { if (document.hasFocus()) f.focus(); };
@@ -244,8 +253,9 @@ function openPanel() {
   window.addEventListener('message', e => { if (e.data === 'focus') f.focus(); });
   f.addEventListener('load', give);
 </script></body></html>`;
-  panel.onDidChangeViewState(e => { if (e.webviewPanel.active) e.webviewPanel.webview.postMessage('focus'); });
-  panel.onDidDispose(() => (panel = undefined));
+  panel.onDidChangeViewState(e => { if (e.webviewPanel.active) e.webviewPanel.webview.postMessage('focus'); reportTest(); });
+  panel.onDidDispose(() => { panel = undefined; reportTest(); });
+  reportTest();
 }
 
 async function activate(context) {
@@ -267,12 +277,14 @@ async function activate(context) {
       await startEngine(true);
       vscode.env.openExternal(vscode.Uri.parse(`http://127.0.0.1:${port()}/`));
     }),
-    { dispose: () => { stopped = true; clearInterval(pollTimer); clearTimeout(retryTimer); if (sseReq) sseReq.destroy(); } },
+    vscode.window.onDidChangeWindowState(reportTest),
+    { dispose: () => { stopped = true; clearInterval(pollTimer); clearInterval(testTimer); clearTimeout(retryTimer); if (sseReq) sseReq.destroy(); } },
   );
   if (await startEngine(false)) offerHook(context);
   connectEvents();
   poll();
   pollTimer = setInterval(poll, 2000);
+  testTimer = setInterval(reportTest, 700);   // the engine ends test mode by itself 2 s after the last renewal
 }
 
 function deactivate() { stopped = true; }
