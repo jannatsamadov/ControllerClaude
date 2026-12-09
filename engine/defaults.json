@@ -93,6 +93,7 @@
     }
   ],
   "templates": [
+    {"label": "Reload Window", "action": "vscode:workbench.action.reloadWindow"},
     {"label": "/compact", "action": "type:/compact"},
     {"label": "/model", "action": "type:/model"},
     {"label": "/context", "action": "type:/context"},

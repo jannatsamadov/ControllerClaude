@@ -271,6 +271,9 @@ class Engine:
             self.fullscreen = winio.foreground_fullscreen() and not self.editor_fg()
             for p in self.cfg["profiles"]:
                 if window_matches(p.get("match"), self.title):
+                    if p.get("name") != self.profile.get("name") and self.manual_arrows:
+                        self.manual_arrows = False   # arrow mode stays in the window it was turned on in
+                        self._log("stick", role="scroll")
                     self.profile = p
                     break
         paused = self.paused()
