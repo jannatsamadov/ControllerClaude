@@ -16,18 +16,18 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 
 ## Install
 
-**Just the extension.** Download [controller-claude-0.3.0.vsix](controller-claude-0.3.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
+**Just the extension.** Download [controller-claude-0.4.0.vsix](controller-claude-0.4.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
 
-1. looks for Python 3.8–3.13 (pygame has no build for newer Python yet); with none it offers to install Python 3.13 (winget) or opens python.org;
-2. sets up its own Python environment with pygame in `%USERPROFILE%\.controller-claude` (one time, about a minute);
+1. looks for Python 3 (3.8 or newer, the latest is fine); with none it offers to install the latest Python (winget) or opens python.org;
+2. lays out its copy of the engine in `%USERPROFILE%\.controller-claude` (one time, a few seconds; nothing is downloaded: the engine needs only Python and the SDL3.dll it brings);
 3. offers to add the Claude Code hook to `~/.claude/settings.json` (it keeps a copy of the file as it was).
 
 Then click 🎮 in the status bar for the panel.
 
 **From a clone** (to change the code):
 
-1. Install [Python 3.8–3.13](https://www.python.org/downloads/windows/).
-2. Clone this repo and run `setup.cmd`. It makes a Python venv with pygame and installs the editor extension into Antigravity and / or VS Code.
+1. Install [Python 3](https://www.python.org/downloads/windows/) (3.8 or newer).
+2. Clone this repo and run `setup.cmd`. It makes a Python venv and installs the editor extension into Antigravity and / or VS Code.
 3. Reload the editor: it offers to add the Claude Code hook. By hand: merge this into `~/.claude/settings.json` (use your clone's path):
 
    ```json
@@ -82,7 +82,8 @@ ControllerClaude/
 ├─ engine/
 │  ├─ engine.py         reads the controller, turns presses into mouse / keys / text / editor commands,
 │  │                    serves the panel and a small API on 127.0.0.1:47800
-│  ├─ pad.py            controller input: SDL (pygame), XInput as the fallback
+│  ├─ pad.py            controller input: SDL3 through ctypes, XInput as the fallback
+│  ├─ SDL3.dll          SDL 3.4.22 (x64, zlib licence: SDL3-LICENSE.txt): reads Xbox, 8BitDo, DualSense, Switch Pro, …
 │  ├─ winio.py          Windows SendInput: mouse, keys, Unicode text; full-screen check
 │  ├─ xinput.py         XInput reader for the fallback
 │  ├─ defaults.json     default profiles and START menu (your changes are saved to profiles.json)
@@ -91,7 +92,7 @@ ControllerClaude/
 │  ├─ setup.js          without a clone: finds Python, sets up the engine copy in ~/.controller-claude, adds the hook
 │  └─ build.cmd         builds the .vsix with a copy of the engine and the hook
 ├─ hooks/menu-signal.py   Claude Code hook: Claude asks → buzz; Claude finished → buzz (menu-signal.mjs: the same for node)
-├─ controller-claude-0.3.0.vsix  the extension, ready to install
+├─ controller-claude-0.4.0.vsix  the extension, ready to install
 ├─ tests/               one test per feature (and the hook); .githooks/pre-commit refuses a commit that breaks one
 ├─ setup.cmd            one-time setup (again after a Windows reinstall)
 └─ start.cmd            engine + panel in the browser, without an editor

@@ -116,7 +116,7 @@ class Engine:
         self._rumble = None
 
     def rumble(self, strength, ms):
-        self._rumble = (strength, ms)   # done by the main loop: pygame is not thread-safe
+        self._rumble = (strength, ms)   # done by the main loop: SDL is not thread-safe
 
     # ---------- helpers ----------
     def _log(self, what, **kw):

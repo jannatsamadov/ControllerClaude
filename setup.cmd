@@ -1,9 +1,9 @@
 @echo off
 rem ControllerClaude setup (run once; again after a Windows reinstall):
-rem Python venv with pygame, the editor extension, and the pointer the extension uses to find the engine.
+rem Python venv (the engine needs only the standard library + engine\SDL3.dll), the editor extension, and the pointer
+rem the extension uses to find the engine.
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (python -m venv .venv || goto :eof)
-".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q pygame || goto :eof
 git config core.hooksPath .githooks 2>nul
 if not exist "%USERPROFILE%\.controller-claude" mkdir "%USERPROFILE%\.controller-claude"
 >"%USERPROFILE%\.controller-claude\home.txt" echo %~dp0

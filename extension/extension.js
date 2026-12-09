@@ -19,8 +19,8 @@ const STR = {
     noStart: 'ControllerClaude: the engine did not start. Log:',
     choice: 'choice', test: 'test', paused: 'paused', profile: 'Profile', sticks: 'Sticks',
     click: 'Click: panel', noPad: 'No controller. Click: panel', down: 'Engine is off. Click: start',
-    needPy: 'ControllerClaude needs Python 3.8–3.13.', install: 'Install',
-    pyInstalling: 'ControllerClaude: installing Python 3.13…', setting: 'ControllerClaude: one-time setup (pygame)…',
+    needPy: 'ControllerClaude needs Python 3 (3.8 or newer).', install: 'Install',
+    pyInstalling: 'ControllerClaude: installing Python…', setting: 'ControllerClaude: one-time setup…',
     setupFail: 'ControllerClaude: setup failed: ',
     hookAsk: 'ControllerClaude: add the Claude Code hook? Then the controller vibrates when Claude asks or finishes.',
     add: 'Add', no: 'No', hookDone: 'ControllerClaude: hook added to ',
@@ -32,8 +32,8 @@ const STR = {
     noStart: 'ControllerClaude: engine başlamadı. Log:',
     choice: 'seçim', test: 'test', paused: 'dayanıb', profile: 'Profil', sticks: 'Sticklər',
     click: 'Klik: panel', noPad: 'Controller qoşulmayıb. Klik: panel', down: 'Engine işləmir. Klik: başlat',
-    needPy: 'ControllerClaude üçün Python 3.8–3.13 lazımdır.', install: 'Quraşdır',
-    pyInstalling: 'ControllerClaude: Python 3.13 quraşdırılır…', setting: 'ControllerClaude: bir dəfəlik quraşdırma (pygame)…',
+    needPy: 'ControllerClaude üçün Python 3 lazımdır (3.8 və ya yenisi).', install: 'Quraşdır',
+    pyInstalling: 'ControllerClaude: Python quraşdırılır…', setting: 'ControllerClaude: bir dəfəlik quraşdırma…',
     setupFail: 'ControllerClaude: quraşdırma alınmadı: ',
     hookAsk: 'ControllerClaude: Claude Code hook-u əlavə edilsin? Claude soruşanda və işi bitirəndə pult titrəyəcək.',
     add: 'Əlavə et', no: 'Yox', hookDone: 'ControllerClaude: hook əlavə olundu: ',
@@ -77,7 +77,7 @@ async function engineAlive() {
 
 const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 
-// No clone: the extension's own engine copy in ~/.controller-claude, with its own Python + pygame.
+// No clone: the extension's own engine copy in ~/.controller-claude, run by a venv of any Python 3.8+.
 // true = ready; 'missing' = this build has no engine copy; false = no Python yet or the setup failed (already said)
 let preparing = null;
 function prepareOwn() {
