@@ -5,20 +5,21 @@
 <title>ControllerClaude</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --fg:#1d2330; --mute:#6b7280; --line:#dde1e7; --on:#2f9e44; --acc:#d9773b; --pad:#eef0f4; --sel:#fbe3d3; }
+  /* colors of the controller: mint body, orange-red buttons, cream back */
+  :root { --bg:#f5f2ec; --card:#fff; --fg:#1d2a28; --mute:#5f6d6a; --line:#cfe3dc; --on:#127a68; --acc:#e4573a; --pad:#e8f6f1; --sel:#fde3da; --mint:#a9e4d4; --teal:#0f6e5f; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#16181d; --card:#1f232a; --fg:#e6e8ec; --mute:#9aa1ad; --line:#323844; --pad:#2a2f38; --sel:#4a3022; }
+    :root { --bg:#141a19; --card:#1c2423; --fg:#e4ecea; --mute:#93a4a0; --line:#2f3f3c; --pad:#243130; --sel:#4a2a22; --on:#1f9e87; --acc:#ec6448; --mint:#2b5c52; --teal:#8fe0cc; }
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
   body { margin:0; font:14px/1.4 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--fg); }
   svg.i { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-  header { display:flex; gap:8px; align-items:center; padding:8px 14px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
-  .brand { display:inline-flex; gap:6px; align-items:center; font-weight:600; }
+  header { display:flex; gap:8px; align-items:center; padding:8px 14px; background:var(--mint); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .brand { display:inline-flex; gap:6px; align-items:center; font-weight:600; } .brand svg.i { color:var(--acc); }
   .pill { display:inline-flex; gap:5px; align-items:center; padding:2px 9px; border-radius:99px; background:var(--pad); color:var(--mute); font-size:12px; white-space:nowrap; max-width:280px; overflow:hidden; text-overflow:ellipsis; cursor:default; }
   .pill b { font-size:11px; }
-  .pill.ok { background:#d3f9d8; color:#1b5e20; } .pill.warn { background:#ffe8cc; color:#8a4b00; } .pill.test { background:var(--acc); color:#fff; }
-  @media (prefers-color-scheme: dark) { .pill.ok { background:#1f3b26; color:#a6e3b0; } .pill.warn { background:#4a3313; color:#ffd8a8; } }
+  .pill.ok { background:var(--card); color:var(--teal); } .pill.warn { background:#ffe8cc; color:#8a4b00; } .pill.test { background:var(--acc); color:#fff; }
+  @media (prefers-color-scheme: dark) { .pill.warn { background:#4a3313; color:#ffd8a8; } }
   .grow { flex:1; }
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--pad); }
   .seg button { border:0; background:transparent; color:var(--mute); padding:4px 10px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; font:inherit; }
@@ -43,8 +44,9 @@
   svg.pad .b { fill:var(--pad); stroke:var(--line); stroke-width:2; transition:fill .05s; cursor:help; }
   svg.pad .b.on { fill:var(--on); }
   svg.pad text { font:600 13px "Segoe UI", sans-serif; fill:var(--mute); text-anchor:middle; dominant-baseline:central; pointer-events:none; }
-  svg.pad .body { fill:var(--card); stroke:var(--line); stroke-width:3; }
-  svg.pad .dot, svg.pad .finger { fill:var(--acc); pointer-events:none; }
+  svg.pad .body { fill:var(--mint); stroke:var(--line); stroke-width:3; }
+  svg.pad .b.o { fill:var(--acc); stroke:var(--acc); } svg.pad .b.o.on { fill:var(--on); stroke:var(--on); } svg.pad text.o { fill:#fff; }
+  svg.pad .finger { fill:var(--acc); pointer-events:none; } svg.pad .dot { fill:#fff; stroke:rgba(0,0,0,.18); stroke-width:2; pointer-events:none; }
   .last { display:flex; align-items:center; gap:8px; min-height:56px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--pad); margin-bottom:10px; font-size:16px; }
   .last.flash { animation:fl .5s; } @keyframes fl { from { border-color:var(--acc); background:var(--sel); } }
   .cap { display:inline-flex; align-items:center; justify-content:center; min-width:32px; height:32px; padding:0 8px; border-radius:16px; background:var(--card); border:2px solid var(--line); font-weight:700; font-size:13px; }
@@ -63,7 +65,7 @@
   .map th { text-align:left; color:var(--mute); font-weight:600; padding:4px; border-bottom:1px solid var(--line); }
   .map td { padding:3px 4px; border-bottom:1px solid var(--line); }
   .map td:first-child { width:64px; }
-  .map tr.on td { background:#d3f9d8; } @media (prefers-color-scheme: dark) { .map tr.on td { background:#1f3b26; } }
+  .map tr.on td { background:var(--mint); }
   input { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--fg); }
   input[type=number] { width:74px; }
   .num { display:inline-flex; gap:5px; align-items:center; color:var(--mute); }
@@ -427,6 +429,7 @@ const LABELS = {LT: [140,21,"LT"], RT: [460,21,"RT"], LB: [140,53,"LB"], RB: [46
   Y: [460,105,"Y"], X: [425,140,"X"], B: [495,140,"B"], A: [460,175,"A"],
   UP: [217,219,"↑",11], DOWN: [217,275,"↓",11], LEFT: [189,247,"←",11], RIGHT: [245,247,"→",11],
   P1: [190,320,"P1",9], P2: [410,320,"P2",9], P3: [240,320,"P3",9], P4: [360,320,"P4",9]};
+const ORANGE = new Set(["A","B","X","Y","L3","R3","UP","DOWN","LEFT","RIGHT"]);   // orange on the real controller
 function drawPad(has) {
   const show = b => !has.length || has.includes(b);
   let h = "";
@@ -434,13 +437,13 @@ function drawPad(has) {
     if (b === "BODY") { h += `<path class="body" d="${BODY}"/>`; continue; }
     if (!show(b)) continue;
     h += k === "r"
-      ? `<rect id="b-${b}" class="b" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${rx}"><title></title></rect>`
-      : `<circle id="b-${b}" class="b" cx="${x}" cy="${y}" r="${w}"><title></title></circle>`;
+      ? `<rect id="b-${b}" class="b${ORANGE.has(b) ? " o" : ""}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${rx}"><title></title></rect>`
+      : `<circle id="b-${b}" class="b${ORANGE.has(b) ? " o" : ""}" cx="${x}" cy="${y}" r="${w}"><title></title></circle>`;
     if (b === "LT" || b === "RT") h += `<rect id="f-${b}" x="${x}" y="${y}" width="0" height="${hh}" rx="${rx}" fill="var(--acc)" opacity=".55" pointer-events="none"/>`;
     if (b === "TOUCH") h += `<g id="fingers"></g>`;
   }
   for (const [b, [x, y, t, fs]] of Object.entries(LABELS)) {
-    if (show(b)) h += `<text x="${x}" y="${y}"${fs ? ` style="font-size:${fs}px"` : ""}>${t}</text>`;
+    if (show(b)) h += `<text${ORANGE.has(b) ? ' class="o"' : ""} x="${x}" y="${y}"${fs ? ` style="font-size:${fs}px"` : ""}>${t}</text>`;
   }
   h += `<circle id="d-L" class="dot" cx="140" cy="140" r="12"/><circle id="d-R" class="dot" cx="380" cy="230" r="12"/>`;
   $("padSvg").innerHTML = h;
