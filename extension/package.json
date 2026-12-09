@@ -2,12 +2,13 @@
   "name": "controller-claude",
   "displayName": "ControllerClaude",
   "description": "Drive Claude Code (and the whole desktop) with a game controller.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "local",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/jannatsamadov/ControllerClaude" },
   "engines": { "vscode": "^1.80.0" },
   "categories": ["Other"],
+  "extensionKind": ["ui"],
   "activationEvents": ["onStartupFinished"],
   "main": "./extension.js",
   "contributes": {
@@ -23,7 +24,7 @@
         "controllerClaude.home": {
           "type": "string",
           "default": "",
-          "description": "ControllerClaude folder (with .venv and engine). Empty: the folder the engine last ran from."
+          "description": "A ControllerClaude clone (with .venv and engine). Empty: the clone setup.cmd set up, else the extension's own engine in ~/.controller-claude."
         },
         "controllerClaude.port": { "type": "number", "default": 47800 }
       }

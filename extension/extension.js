@@ -8,22 +8,36 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const setup = require('./setup');
+const VERSION = require('./package.json').version;
 
-let statusItem, pollTimer, retryTimer, sseReq, panel, stopped = false, lang = 'en';
+let statusItem, pollTimer, retryTimer, sseReq, panel, extPath, stopped = false, lang = 'en';
 const STR = {
   en: {
     pick: 'Claude — D-pad: choose · A: run · B: close',
     missing: 'ControllerClaude: engine not found. Run setup.cmd once, or set "controllerClaude.home".',
-    noStart: 'ControllerClaude: the engine did not start (see engine\\engine.log).',
+    noStart: 'ControllerClaude: the engine did not start. Log:',
     choice: 'choice', test: 'test', paused: 'paused', profile: 'Profile', sticks: 'Sticks',
     click: 'Click: panel', noPad: 'No controller. Click: panel', down: 'Engine is off. Click: start',
+    needPy: 'ControllerClaude needs Python 3.8–3.13.', install: 'Install',
+    pyInstalling: 'ControllerClaude: installing Python 3.13…', setting: 'ControllerClaude: one-time setup (pygame)…',
+    setupFail: 'ControllerClaude: setup failed: ',
+    hookAsk: 'ControllerClaude: add the Claude Code hook? Then the controller vibrates when Claude asks or finishes.',
+    add: 'Add', no: 'No', hookDone: 'ControllerClaude: hook added to ',
+    hookFail: 'ControllerClaude: settings.json could not be read. Add the hook by hand (README).',
   },
   az: {
     pick: 'Claude — D-pad: seç · A: işlət · B: bağla',
     missing: 'ControllerClaude: engine tapılmadı. setup.cmd-i bir dəfə işlət və ya "controllerClaude.home" yaz.',
-    noStart: 'ControllerClaude: engine başlamadı (engine\\engine.log-a bax).',
+    noStart: 'ControllerClaude: engine başlamadı. Log:',
     choice: 'seçim', test: 'test', paused: 'dayanıb', profile: 'Profil', sticks: 'Sticklər',
     click: 'Klik: panel', noPad: 'Controller qoşulmayıb. Klik: panel', down: 'Engine işləmir. Klik: başlat',
+    needPy: 'ControllerClaude üçün Python 3.8–3.13 lazımdır.', install: 'Quraşdır',
+    pyInstalling: 'ControllerClaude: Python 3.13 quraşdırılır…', setting: 'ControllerClaude: bir dəfəlik quraşdırma (pygame)…',
+    setupFail: 'ControllerClaude: quraşdırma alınmadı: ',
+    hookAsk: 'ControllerClaude: Claude Code hook-u əlavə edilsin? Claude soruşanda və işi bitirəndə pult titrəyəcək.',
+    add: 'Əlavə et', no: 'Yox', hookDone: 'ControllerClaude: hook əlavə olundu: ',
+    hookFail: 'ControllerClaude: settings.json oxunmadı. Hook-u əl ilə əlavə et (README).',
   },
 };
 const S = k => (STR[lang] || STR.en)[k];
@@ -61,19 +75,80 @@ async function engineAlive() {
   try { await request('GET', '/api/state'); return true; } catch { return false; }
 }
 
+const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+
+// No clone: the extension's own engine copy in ~/.controller-claude, with its own Python + pygame.
+// true = ready; 'missing' = this build has no engine copy; false = no Python yet or the setup failed (already said)
+let preparing = null;
+function prepareOwn() {
+  if (!preparing) preparing = doPrepareOwn().finally(() => { preparing = null; });
+  return preparing;
+}
+async function doPrepareOwn() {
+  try {
+    if (!setup.copyEngine(extPath, VERSION)) return 'missing';
+    if (setup.venvReady()) return true;
+    let py = await setup.findPython();
+    if (!py) {
+      const install = S('install'), site = 'python.org';
+      const pick = await vscode.window.showWarningMessage(S('needPy'), install, site);
+      if (pick === install) {
+        await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: S('pyInstalling') },
+          () => setup.installPython());
+        py = await setup.findPython();
+      }
+      if (!py) {   // no winget, or its install failed: the download page
+        if (pick) vscode.env.openExternal(vscode.Uri.parse('https://www.python.org/downloads/windows/'));
+        return false;
+      }
+    }
+    return await setup.withLock(async () => {
+      if (setup.venvReady()) return true;   // another editor window did it meanwhile
+      await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: S('setting') },
+        () => setup.makeVenv(py));
+      return true;
+    });
+  } catch (e) {
+    vscode.window.showErrorMessage(S('setupFail') + (e.message || e));
+    return false;
+  }
+}
+
 async function startEngine(showErrors) {
   if (await engineAlive()) return true;
-  const h = home();
+  let h = home();
+  const clone = !!h && !samePath(h, setup.DATA) && fs.existsSync(path.join(h, 'engine', 'engine.py'));
+  if (!clone) {
+    const ready = await prepareOwn();
+    if (ready !== true) {
+      if (ready === 'missing' && showErrors) vscode.window.showErrorMessage(S('missing'));
+      return false;
+    }
+    h = setup.DATA;
+  }
   const py = path.join(h, '.venv', 'Scripts', 'pythonw.exe'), script = path.join(h, 'engine', 'engine.py');
-  if (!h || !fs.existsSync(py) || !fs.existsSync(script)) {
+  if (!fs.existsSync(py) || !fs.existsSync(script)) {
     if (showErrors) vscode.window.showErrorMessage(S('missing'));
     return false;
   }
   const child = spawn(py, [script], { cwd: h, detached: true, stdio: 'ignore', windowsHide: true });
   child.unref();
   for (let i = 0; i < 20; i++) { await sleep(250); if (await engineAlive()) return true; }
-  if (showErrors) vscode.window.showErrorMessage(S('noStart'));
+  if (!clone && !(await setup.venvWorks())) setup.forgetVenv();   // its Python is gone: set it up again next time
+  if (showErrors) vscode.window.showErrorMessage(`${S('noStart')} ${path.join(h, 'engine', 'engine.log')}`);
   return false;
+}
+
+// once per editor: offer to add the Claude Code hook when settings.json has none
+async function offerHook(context) {
+  const h = home();   // the engine has just written where it runs from
+  if (!h || setup.hasHook() || context.globalState.get('hookAsked')) return;
+  if (!fs.existsSync(path.join(h, 'hooks', 'menu-signal.py'))) return;
+  await context.globalState.update('hookAsked', true);
+  const add = S('add'), done = S('hookDone'), fail = S('hookFail');
+  if (await vscode.window.showInformationMessage(S('hookAsk'), add, S('no')) !== add) return;
+  try { vscode.window.showInformationMessage(done + setup.addHook(setup.hookCommand(h))); }
+  catch { vscode.window.showErrorMessage(fail); }
 }
 
 // ---- events from the engine (Server-Sent Events) ----
@@ -174,13 +249,18 @@ function openPanel() {
 }
 
 async function activate(context) {
+  extPath = context.extensionPath;
+  lang = (vscode.env.language || '').startsWith('az') ? 'az' : 'en';
   statusItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
   statusItem.command = 'controllerClaude.openPanel';
   statusItem.text = '🎮 …';
   statusItem.show();
   context.subscriptions.push(
     statusItem,
-    vscode.commands.registerCommand('controllerClaude.openPanel', async () => { await startEngine(true); openPanel(); }),
+    vscode.commands.registerCommand('controllerClaude.openPanel', async () => {
+      if (await startEngine(true)) offerHook(context);
+      openPanel();
+    }),
     vscode.commands.registerCommand('controllerClaude.claudeMenu', claudeMenu),
     vscode.commands.registerCommand('controllerClaude.startEngine', () => startEngine(true)),
     vscode.commands.registerCommand('controllerClaude.openInBrowser', async () => {
@@ -189,7 +269,7 @@ async function activate(context) {
     }),
     { dispose: () => { stopped = true; clearInterval(pollTimer); clearTimeout(retryTimer); if (sseReq) sseReq.destroy(); } },
   );
-  await startEngine(false);
+  if (await startEngine(false)) offerHook(context);
   connectEvents();
   poll();
   pollTimer = setInterval(poll, 2000);

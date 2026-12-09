@@ -12,4 +12,4 @@ set "ANTI=%LOCALAPPDATA%\Programs\Antigravity IDE\bin\antigravity-ide.cmd"
 if exist "%ANTI%" call "%ANTI%" --install-extension "%VSIX%" --force
 where code >nul 2>nul && call code --install-extension "%VSIX%" --force
 echo.
-echo Done. Next: add the Claude Code hook (README.md, Quick start, step 3) and reload the editor.
+echo Done. Reload the editor: it offers to add the Claude Code hook.

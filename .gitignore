@@ -5,3 +5,7 @@ engine/engine.log*
 engine/profiles.json
 _old_v1/
 _archive/
+# copies made by extension/build.cmd
+extension/engine/
+extension/hooks/
+extension/README.md

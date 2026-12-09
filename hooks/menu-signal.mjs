@@ -1,4 +1,4 @@
-// Claude Code hook for ControllerClaude.
+// Claude Code hook for ControllerClaude (the same as menu-signal.py; kept for settings that run it with node).
 // Claude asks (permission prompt, AskUserQuestion) -> the engine vibrates the controller and moves the keyboard
 // focus to Claude, so the D-pad + A / B answer it. Claude finished (Stop) -> vibrate.
 // Prints nothing, never blocks: if the engine is not running the request just fails within 400 ms.
