@@ -1,6 +1,6 @@
 {
-  "name": "controller-claude",
-  "displayName": "ControllerClaude",
+  "name": "codestick",
+  "displayName": "CodeStick",
   "description": "Drive Claude Code (and the whole desktop) with a game controller.",
   "version": "0.5.0",
   "publisher": "jannatsamadov",
@@ -19,7 +19,7 @@
       { "command": "controllerClaude.openInBrowser", "title": "Controller: Open panel in browser" }
     ],
     "configuration": {
-      "title": "ControllerClaude",
+      "title": "CodeStick",
       "properties": {
         "controllerClaude.home": {
           "type": "string",

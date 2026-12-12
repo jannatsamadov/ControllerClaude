@@ -1,4 +1,4 @@
-# ControllerClaude
+# CodeStick
 
 **Claude Code for lazy persons.** Lean back and drive [Claude Code](https://claude.com/claude-code) with a game controller: talk to it, read, scroll, answer its questions and accept its changes without touching the keyboard.
 
@@ -16,7 +16,7 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 
 ## Install
 
-**Just the extension.** Download [controller-claude-win32-x64-0.5.0.vsix](controller-claude-win32-x64-0.5.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
+**Just the extension.** Download [codestick-win32-x64-0.5.0.vsix](codestick-win32-x64-0.5.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
 
 1. looks for Python 3 (3.8 or newer, the latest is fine); with none it offers to install the latest Python (winget) or opens python.org;
 2. lays out its copy of the engine in `%USERPROFILE%\.controller-claude` (one time, a few seconds; nothing is downloaded: the engine needs only Python and the SDL3.dll it brings);
@@ -92,7 +92,7 @@ ControllerClaude/
 │  ├─ setup.js          without a clone: finds Python, sets up the engine copy in ~/.controller-claude, adds the hook
 │  └─ build.cmd         builds the .vsix with a copy of the engine and the hook
 ├─ hooks/menu-signal.py   Claude Code hook: Claude asks → buzz; Claude finished → buzz (menu-signal.mjs: the same for node)
-├─ controller-claude-win32-x64-0.5.0.vsix  the extension, ready to install
+├─ codestick-win32-x64-0.5.0.vsix  the extension, ready to install
 ├─ tests/               one test per feature (and the hook); .githooks/pre-commit refuses a commit that breaks one
 ├─ setup.cmd            one-time setup (again after a Windows reinstall)
 └─ start.cmd            engine + panel in the browser, without an editor

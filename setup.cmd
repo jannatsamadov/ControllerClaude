@@ -7,7 +7,7 @@ if not exist ".venv\Scripts\python.exe" (python -m venv .venv || goto :eof)
 git config core.hooksPath .githooks 2>nul
 if not exist "%USERPROFILE%\.controller-claude" mkdir "%USERPROFILE%\.controller-claude"
 >"%USERPROFILE%\.controller-claude\home.txt" echo %~dp0
-for %%f in (controller-claude-*.vsix) do set "VSIX=%%~ff"
+for %%f in (codestick-*.vsix) do set "VSIX=%%~ff"
 set "ANTI=%LOCALAPPDATA%\Programs\Antigravity IDE\bin\antigravity-ide.cmd"
 if exist "%ANTI%" call "%ANTI%" --install-extension "%VSIX%" --force
 where code >nul 2>nul && call code --install-extension "%VSIX%" --force
