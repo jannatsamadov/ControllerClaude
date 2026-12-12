@@ -16,7 +16,12 @@ Windows. Any controller SDL knows: Xbox, 8BitDo, DualSense / DualShock (touchpad
 
 ## Install
 
-**Just the extension.** Download [codestick-win32-x64-0.5.0.vsix](codestick-win32-x64-0.5.0.vsix) and install it in VS Code or Antigravity: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
+**Just the extension.** Search **CodeStick** in the editor's Extensions view, or open it in the store:
+
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=jannatsamadov.codestick): VS Code
+- [Open VSX](https://open-vsx.org/extension/jannatsamadov/codestick): Antigravity, Cursor, Windsurf, VSCodium
+
+Without a store: download [codestick-win32-x64-0.5.0.vsix](codestick-win32-x64-0.5.0.vsix) and install it: Extensions → ⋯ → *Install from VSIX…*. On the first start it:
 
 1. looks for Python 3 (3.8 or newer, the latest is fine); with none it offers to install the latest Python (winget) or opens python.org;
 2. lays out its copy of the engine in `%USERPROFILE%\.controller-claude` (one time, a few seconds; nothing is downloaded: the engine needs only Python and the SDL3.dll it brings);
