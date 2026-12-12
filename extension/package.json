@@ -3,7 +3,7 @@
   "displayName": "ControllerClaude",
   "description": "Drive Claude Code (and the whole desktop) with a game controller.",
   "version": "0.5.0",
-  "publisher": "local",
+  "publisher": "jannatsamadov",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/jannatsamadov/ControllerClaude" },
   "engines": { "vscode": "^1.80.0" },
